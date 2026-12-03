@@ -193,7 +193,9 @@ primitive VMpr_SmallInteger_divide [succeed,fail]
       iarg2 = TO_INT (oop2);
       result = iarg1 / iarg2;
       iarg2 *= result;
-      if COMMON (iarg1 == iarg2)
+
+      /* SmallInteger smallest / -1 does not fit in a SmallInteger.  */
+      if COMMON (iarg1 == iarg2 && !INT_OVERFLOW (result))
 	{
 	  PUSH_INT (result);
 	  PRIM_SUCCEEDED;
@@ -239,7 +241,7 @@ primitive VMpr_SmallInteger_intDiv [succeed,fail]
   oop1 = POP_OOP ();
   if COMMON (RECEIVER_IS_INT (oop1) && IS_INT (oop2) && oop2 != FROM_INT (0))
     {
-      intptr_t iarg1, iarg2;
+      intptr_t iarg1, iarg2, result;
       iarg1 = TO_INT (oop1);
       iarg2 = TO_INT (oop2);
       if (iarg2 < 0)
@@ -248,11 +250,16 @@ primitive VMpr_SmallInteger_intDiv [succeed,fail]
 	  iarg2 = -iarg2;
 	}
       if (iarg1 < 0)		/* differing signs => use black magic */
-	PUSH_INT (-((iarg2 - 1 - iarg1) / iarg2));
+	result = -((iarg2 - 1 - iarg1) / iarg2);
       else
-	PUSH_INT (iarg1 / iarg2);
+	result = iarg1 / iarg2;
 
-      PRIM_SUCCEEDED;
+      /* SmallInteger smallest // -1 does not fit in a SmallInteger.  */
+      if COMMON (!INT_OVERFLOW (result))
+	{
+	  PUSH_INT (result);
+	  PRIM_SUCCEEDED;
+	}
     }
   UNPOP (2);
   PRIM_FAILED;
@@ -273,7 +280,8 @@ primitive VMpr_SmallInteger_quo [succeed,fail]
       intptr_t iarg1, iarg2;
       iarg1 = TO_INT (oop1);
       iarg2 = TO_INT (oop2);
-      if COMMON (iarg2 != 0)
+      /* SmallInteger smallest quo: -1 does not fit in a SmallInteger.  */
+      if COMMON (iarg2 != 0 && !INT_OVERFLOW (iarg1 / iarg2))
 	{
 	  PUSH_INT (iarg1 / iarg2);
 	  PRIM_SUCCEEDED;

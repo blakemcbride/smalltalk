@@ -297,7 +297,9 @@ represent signed 30 bit integers and are as efficient as possible.'>
 	<category: 'built ins'>
 	<primitive: VMpr_SmallInteger_intDiv>
 	arg = 0 ifTrue: [^self zeroDivide].
-	^self retry: #// coercing: arg
+	^self generality == arg generality
+	    ifFalse: [self retry: #// coercing: arg]
+	    ifTrue: [(LargeInteger fromInteger: self) // (LargeInteger fromInteger: arg)]
     ]
 
     divExact: arg [
@@ -310,7 +312,9 @@ represent signed 30 bit integers and are as efficient as possible.'>
 	<primitive: VMpr_SmallInteger_quo>
 	self = 0 ifTrue: [^0].
 	arg = 0 ifTrue: [^self zeroDivide].
-	^self retry: #divExact: coercing: arg
+	^self generality == arg generality
+	    ifFalse: [self retry: #divExact: coercing: arg]
+	    ifTrue: [(LargeInteger fromInteger: self) divExact: (LargeInteger fromInteger: arg)]
     ]
 
     quo: arg [
@@ -320,7 +324,9 @@ represent signed 30 bit integers and are as efficient as possible.'>
 	<category: 'built ins'>
 	<primitive: VMpr_SmallInteger_quo>
 	arg = 0 ifTrue: [^self zeroDivide].
-	^self retry: #quo: coercing: arg
+	^self generality == arg generality
+	    ifFalse: [self retry: #quo: coercing: arg]
+	    ifTrue: [(LargeInteger fromInteger: self) quo: (LargeInteger fromInteger: arg)]
     ]
 
     bitAnd: arg [

@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* prims.def (SmallInteger /, SmallInteger //, SmallInteger quo:):
+	Fail if the result does not fit in a SmallInteger.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* sysdep/common/time.c (_gst_adjust_time_zone): Use the current
 	bias if localtime or gmtime cannot convert the time.
 	(_gst_current_time_zone_bias): Answer 0 if they fail.

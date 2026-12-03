@@ -1,3 +1,8 @@
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
+	* kernel/SmallInt.st: Retry //, quo: and divExact: with
+	LargeIntegers when the primitive fails for two SmallIntegers.
+
 2026-10-05  Blake McBride  <blake@mcbridemail.com>
 
 	* kernel/Makefile.frag: Regenerate.
