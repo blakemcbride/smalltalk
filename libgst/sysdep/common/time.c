@@ -104,11 +104,18 @@ _gst_adjust_time_zone (time_t t)
 #ifdef LOCALTIME_CACHE
   tzset ();
 #endif
+  /* localtime and gmtime fail when the year does not fit in an int;
+     use the current bias for such times.  */
   decoded_time = localtime (&t);
+  if (!decoded_time)
+    return (t + _gst_current_time_zone_bias ());
+
   save_tm = *decoded_time;
   decoded_time = gmtime (&t);
-  bias = tm_diff (&save_tm, decoded_time);
+  if (!decoded_time)
+    return (t + _gst_current_time_zone_bias ());
 
+  bias = tm_diff (&save_tm, decoded_time);
   return (t + bias);
 }
 
@@ -126,8 +133,14 @@ _gst_current_time_zone_bias (void)
 #endif
 
   decoded_time = localtime (&now);
+  if (!decoded_time)
+    return (0);
+
   save_tm = *decoded_time;
   decoded_time = gmtime (&now);
+  if (!decoded_time)
+    return (0);
+
   bias = tm_diff (&save_tm, decoded_time);
   return (bias);
 }
