@@ -1,5 +1,13 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* dict.inl (INT_CONVERTS_EXACTLY): New.
+	* prims.def (FloatD, FloatE, FloatQ arithmetic): Fail for a
+	SmallInteger argument that does not convert exactly.
+	* vm.def (INTERP_BASIC_BOOL): Do not compare a SmallInteger with a
+	FloatD if it does not convert exactly.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (_gst_swap_objects): Remember which objects were weak before
 	making them non-weak, and make them weak again at their new OOPs.
 

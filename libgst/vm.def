@@ -134,7 +134,9 @@
     else							\
       DISPATCH(false_byte_codes);				\
   } else if COMMON ((IS_INT (op1) || OOP_CLASS(op1) == _gst_floatd_class)       \
-                    && (IS_INT (op2) || OOP_CLASS(op2) == _gst_floatd_class)) { \
+                    && (IS_INT (op2) || OOP_CLASS(op2) == _gst_floatd_class)    \
+                    && (!IS_INT (op1) || INT_CONVERTS_EXACTLY (TO_INT (op1), double)) \
+                    && (!IS_INT (op2) || INT_CONVERTS_EXACTLY (TO_INT (op2), double))) { \
     double farg1 = IS_INT (op1) ? TO_INT (op1) : FLOATD_OOP_VALUE(op1);	     \
     double farg2 = IS_INT (op2) ? TO_INT (op2) : FLOATD_OOP_VALUE(op2);	     \
     POP_N_OOPS (2);						\

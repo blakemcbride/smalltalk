@@ -511,6 +511,13 @@ floate_new (double f)
   return (floatOOP);
 }
 
+/* True if the integer I converts exactly to the floating-point TYPE.
+   Comparisons between Floats and other integers are done in Smalltalk,
+   because they must not round the integer.  The rounded value of a
+   SmallInteger always fits in an intptr_t.  */
+#define INT_CONVERTS_EXACTLY(i, type) \
+	((intptr_t) (type) (i) == (i))
+
 #if (ALIGNOF_DOUBLE <= SIZEOF_OOP)
 #define FLOATD_OOP_VALUE(floatOOP) \
 	(((gst_floatd)OOP_TO_OBJ(floatOOP))->value)

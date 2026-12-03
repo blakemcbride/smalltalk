@@ -292,7 +292,11 @@ implicit type coercing code for binary operations.'>
 
 	<category: 'retrying'>
 	| delta |
-	delta := self retryDifferenceCoercing: aNumber.
+	(self mustCompareExactly: aNumber) 
+	    ifTrue: 
+		[delta := self compareExactly: aNumber.
+		delta isNil ifTrue: [^false]]
+	    ifFalse: [delta := self retryDifferenceCoercing: aNumber].
 
 	"Avoids a #perform: which is usually more expensive -- all the comparisons
 	 below are inlined by both the compiler and the interpreter"
@@ -313,6 +317,8 @@ implicit type coercing code for binary operations.'>
 	selfGen := self generality.
 	aNumGen := aNumber generality.
 	aNumGen isNil ifTrue: [^false].
+	(self mustCompareExactly: aNumber) 
+	    ifTrue: [^(self compareExactly: aNumber) = 0].
 	selfGen > aNumGen ifTrue: [^self = (self coerce: aNumber)].
 	selfGen < aNumGen ifTrue: [^(aNumber coerce: self) = aNumber].
 	self retryError
@@ -328,9 +334,54 @@ implicit type coercing code for binary operations.'>
 	selfGen := self generality.
 	aNumGen := aNumber generality.
 	aNumGen isNil ifTrue: [^true].
+	(self mustCompareExactly: aNumber) 
+	    ifTrue: [^(self compareExactly: aNumber) ~= 0].
 	selfGen > aNumGen ifTrue: [^false == (self = (self coerce: aNumber))].
 	selfGen < aNumGen ifTrue: [^false == ((aNumber coerce: self) = aNumber)].
 	self retryError
+    ]
+
+    mustCompareExactly: aNumber [
+	"Private - Answer whether the receiver and aNumber must be compared
+	 by their exact values, instead of converting one of them to the
+	 other's class.  This is the case when one of them is a Float and
+	 the other is an Integer that the conversion would round: an
+	 Integer is equal to a Float only if it has the same value, as
+	 its hash would not be the same otherwise."
+
+	<category: 'private'>
+	| float integer |
+	self isFloat == aNumber isFloat ifTrue: [^false].
+	self isFloat 
+	    ifTrue: [float := self. integer := aNumber]
+	    ifFalse: [float := aNumber. integer := self].
+	(integer isKindOf: Number) ifFalse: [^false].
+	integer isInteger ifFalse: [^false].
+	^integer abs > (1 bitShift: float class precision)
+    ]
+
+    compareExactly: aNumber [
+	"Private - One of the receiver and aNumber is a Float, the other is
+	 an Integer.  Compare their exact values, and answer
+	 a negative number, zero or a positive number if the receiver is
+	 respectively less than, equal to or greater than aNumber, or nil
+	 if one of them is a NaN."
+
+	<category: 'private'>
+	| a b |
+	a := self.
+	b := aNumber.
+	a isFloat 
+	    ifTrue: 
+		[a isNaN ifTrue: [^nil].
+		a isInfinite ifTrue: [^a sign].
+		a := a asExactFraction].
+	b isFloat 
+	    ifTrue: 
+		[b isNaN ifTrue: [^nil].
+		b isInfinite ifTrue: [^b sign negated].
+		b := b asExactFraction].
+	^(a - b) sign
     ]
 
     retrySumCoercing: aNumber [

@@ -1495,7 +1495,7 @@ primitive VMpr_FloatD_arith :
   oop1 = POP_OOP ();
   if (IS_CLASS (oop2, _gst_floatd_class))
     farg2 = FLOATD_OOP_VALUE (oop2);
-  else if (IS_INT (oop2))
+  else if (IS_INT (oop2) && INT_CONVERTS_EXACTLY (TO_INT (oop2), double))
     farg2 = (double) TO_INT (oop2);
   else
     {
@@ -1691,7 +1691,7 @@ primitive VMpr_FloatE_arith :
   oop1 = POP_OOP ();
   if (IS_CLASS (oop2, _gst_floate_class))
     farg2 = FLOATE_OOP_VALUE (oop2);
-  else if (IS_INT (oop2))
+  else if (IS_INT (oop2) && INT_CONVERTS_EXACTLY (TO_INT (oop2), double))
     farg2 = (double) TO_INT (oop2);
   else
     {
@@ -1887,7 +1887,7 @@ primitive VMpr_FloatQ_arith :
   oop1 = POP_OOP ();
   if (IS_CLASS (oop2, _gst_floatq_class))
     farg2 = FLOATQ_OOP_VALUE (oop2);
-  else if (IS_INT (oop2))
+  else if (IS_INT (oop2) && INT_CONVERTS_EXACTLY (TO_INT (oop2), long double))
     farg2 = (long double) TO_INT (oop2);
   else
     {
