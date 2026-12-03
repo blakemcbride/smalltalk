@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* prims.def (String asCData:, ByteArray asCData:): Check that the
+	argument is an object before taking its class.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* dict.c (_gst_to_wide_cstring): Allocate LEN + 1 wide characters,
 	not LEN + 1 bytes.
 

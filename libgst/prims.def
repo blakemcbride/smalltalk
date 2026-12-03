@@ -5187,7 +5187,7 @@ primitive VMpr_String_ByteArray_asCData :
 
   oop2 = STACK_AT (0);
   oop1 = STACK_AT (1);
-  if (is_a_kind_of (OOP_CLASS (oop2), _gst_c_type_class))
+  if (IS_OOP (oop2) && is_a_kind_of (OOP_CLASS (oop2), _gst_c_type_class))
     {
       int size = NUM_INDEXABLE_FIELDS (oop1);
       int alloc_size = (id == prim_id (VMpr_String_asCData)) ? size + 1 : size;
