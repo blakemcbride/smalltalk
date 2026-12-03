@@ -508,6 +508,11 @@ load_snapshot (int imageFd)
   printf ("After loading OOP table: %lld\n", file_pos + buf_pos);
 #endif /* SNAPSHOT_TRACE */
 
+  /* No garbage collection may run until the objects are loaded and
+     their pointers relocated: until then the OOP table holds sizes
+     rather than addresses.  While _gst_gc_running is nonzero, running
+     out of memory grows the heap instead of collecting garbage.  */
+  _gst_gc_running++;
   end = load_normal_oops (imageFd);
   if (end)
     {
@@ -521,6 +526,8 @@ load_snapshot (int imageFd)
 
   if (ot_delta)
     restore_all_pointer_slots ();
+
+  _gst_gc_running--;
 
   prim_table_matches = !memcmp (header.prim_table_md5, _gst_primitives_md5,
 				sizeof (_gst_primitives_md5));

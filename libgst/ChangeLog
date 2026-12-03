@@ -1,5 +1,13 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* save.c (load_snapshot): Increment _gst_gc_running while the
+	objects are loaded and relocated, so that running out of memory
+	grows the heap instead of starting a garbage collection.
+	* interp.c (empty_context_stack): Do nothing if there is no context
+	yet.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* input.c (unix_file_stream): Add keepSource.
 	(_gst_push_unix_file): Set it for pipes and stdin, and count the
 	positions of a pipe from 0.

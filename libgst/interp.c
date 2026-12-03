@@ -741,7 +741,9 @@ empty_context_stack (void)
       }
   else
     {
-      if (IS_NIL (_gst_this_context_oop))
+      /* There is no context before the first one is created (NULL),
+	 nor after the last one has returned (nil).  */
+      if (!_gst_this_context_oop || IS_NIL (_gst_this_context_oop))
 	return;
 
       context = (gst_method_context) OOP_TO_OBJ (_gst_this_context_oop);
