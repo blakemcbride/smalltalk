@@ -148,14 +148,6 @@ above criteria -- actually any object which responds to #value:value:.'>
         ^ super at: anIndex
     ]
 
-    at: anIndex put: anObject [
-        "Store anObject at the anIndex-th item of the receiver, answer anObject"
-
-        <category: 'accessing'>
-        self beConsistent.
-	super at: anIndex put: anObject
-    ]
-
     removeFirst [
         "Remove an object from the start of the receiver. Fail if the receiver
          is empty"

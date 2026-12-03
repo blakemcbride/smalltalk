@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/SortCollect.st (at:put:): Remove the second definition,
+	which overrode the one that refuses to store.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/SmallInt.st (bitShift:): Accept a LargeInteger count.
 	* kernel/LargeInt.st (bitShift:): Answer 0 for a zero receiver.
 
