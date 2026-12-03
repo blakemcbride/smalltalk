@@ -399,7 +399,8 @@ file object, such as /dev/rmt0 on UNIX or MTA0: on VMS).'>
 	ptr > endPtr 
 	    ifTrue: 
 		[self fill.
-		self atEnd ifTrue: [^self pastEnd]].
+		"Answer an empty collection at the end, like other streams."
+		self atEnd ifTrue: [^self species new]].
 
 	"First, examine the buffer's contents."
 	
@@ -443,7 +444,8 @@ file object, such as /dev/rmt0 on UNIX or MTA0: on VMS).'>
 	ptr > endPtr 
 	    ifTrue: 
 		[self fill.
-		self atEnd ifTrue: [^self pastEnd]].
+		"Answer an empty collection at the end, like other streams."
+		self atEnd ifTrue: [^self species new]].
 
 	"First, examine the buffer's contents."
 	
