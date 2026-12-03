@@ -1628,7 +1628,7 @@ grow_identity_dictionary (OOP oldIdentityDictionaryOOP)
   oldIdentityDictionary = OOP_TO_OBJ (oldIdentityDictionaryOOP);
   oldIdentDict = (gst_identity_dictionary) oldIdentityDictionary;
   identDict = (gst_identity_dictionary) identityDictionary;
-  identDict->tally = INCR_INT (oldIdentDict->tally);
+  identDict->tally = oldIdentDict->tally;
 
   /* rehash all associations from old dictionary into new one */
   for (i = 0; i < oldNumFields; i++)

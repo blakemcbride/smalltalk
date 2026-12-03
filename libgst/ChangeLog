@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* dict.c (grow_identity_dictionary): Copy the tally without
+	incrementing it; the callers increment it when they add a key.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* save.c (load_normal_oops): Use ! instead of ~ to test
 	wrong_endianness.
 
