@@ -225,6 +225,12 @@ static void save_file_version (int imageFd,
 static mst_Boolean load_file_version (int imageFd,
 				      save_file_header * headerp);
 
+/* Check that the image file holds the whole OOP table and every object
+   that it lists, so that a truncated or corrupt file is refused before
+   anything is loaded from it.  */
+static mst_Boolean check_image_size (int imageFd,
+				     save_file_header * headerp);
+
 /* This function walks the OOP table and adjusts all the OOP addresses,
    to account for the difference between the OOP table address at save
    time and now.  */
@@ -484,8 +490,13 @@ load_snapshot (int imageFd)
   char *base, *end;
 
   base = buffer_read_init (imageFd, READ_BUFFER_SIZE);
-  if (!load_file_version (imageFd, &header))
-    return false;
+  if (file_size < (off_t) sizeof (save_file_header)
+      || !load_file_version (imageFd, &header)
+      || !check_image_size (imageFd, &header))
+    {
+      buffer_read_free (imageFd);
+      return false;
+    }
 
 #ifdef SNAPSHOT_TRACE
   printf ("After loading header: %lld\n", file_pos + buf_pos);
@@ -584,6 +595,62 @@ load_file_version (int imageFd,
     return (false);
 
   return (true);
+}
+
+mst_Boolean
+check_image_size (int imageFd,
+		  save_file_header * headerp)
+{
+  struct oop_s chunk[1024];
+  off_t pos, offset, end;
+  size_t i, j, n;
+  mst_Boolean ok = false;
+
+  if (headerp->oopTableSize == 0
+      || headerp->oopTableSize > MAX_OOP_TABLE_SIZE)
+    return false;
+
+  offset = sizeof (save_file_header);
+  end = offset + headerp->oopTableSize * sizeof (struct oop_s);
+  if (end > file_size)
+    return false;
+
+  /* Add up the sizes of the objects, which follow the OOP table.  Do
+     not disturb the file position, which the buffered reader uses.  */
+  pos = lseek (imageFd, 0, SEEK_CUR);
+  if (pos == -1 || lseek (imageFd, offset, SEEK_SET) == -1)
+    return false;
+
+  for (i = 0; i < headerp->oopTableSize; i += n)
+    {
+      n = MIN (headerp->oopTableSize - i, sizeof (chunk) / sizeof (chunk[0]));
+      if (read (imageFd, chunk, n * sizeof (struct oop_s))
+	  != (ssize_t) (n * sizeof (struct oop_s)))
+	goto out;
+
+      for (j = 0; j < n; j++)
+	{
+	  uintptr_t size = (uintptr_t) chunk[j].object;
+	  if (IS_OOP_FREE (&chunk[j]))
+	    continue;
+
+	  if UNCOMMON (wrong_endianness)
+	    size = BYTE_INVERT (size);
+
+	  /* Compare sizes in words to avoid overflowing.  */
+	  if (size < OBJ_HEADER_SIZE_WORDS
+	      || size > (uintptr_t) (file_size - end) / sizeof (PTR))
+	    goto out;
+
+	  end += size * sizeof (PTR);
+	}
+    }
+
+  ok = true;
+
+ out:
+  lseek (imageFd, pos, SEEK_SET);
+  return ok;
 }
 
 void

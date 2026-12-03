@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* save.c (load_snapshot): Refuse files too short for a header, and
+	call check_image_size.
+	(check_image_size): New.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* interp.c (interrupt_on_signal): When the interpreter is running,
 	call stop_execution through the async queue.
 	(stop_execution_async): New.
