@@ -1527,7 +1527,9 @@ _gst_mpz_divexact (gst_mpz *quot, const gst_mpz *num, const gst_mpz *den)
   np = num->d;
   dp = den->d;
 
-  if (nsize == 0 || (nsize == 1 && np[0] == 0))
+  /* A divisor longer than the dividend is larger than it, so the
+     quotient is zero; mpn_divexact requires NSIZE >= DSIZE.  */
+  if (nsize == 0 || (nsize == 1 && np[0] == 0) || nsize < dsize)
     {
       quot->size = 0;
       return;
