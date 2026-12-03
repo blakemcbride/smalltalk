@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* input.c (_gst_get_location): Subtract the pushed-back characters.
+	* gst-parse.c (parse_primary): Locate a parenthesized expression at
+	its opening parenthesis.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* input.c (_gst_get_source_string): Discard buffered text only up
 	to the end of the source just compiled, keep -1 in fileOffset, and
 	never read outside the buffer.

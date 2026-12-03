@@ -732,9 +732,11 @@ _gst_get_location (void)
   if (!in_stream || in_stream->fileOffset == -1)
     loc.file_offset = -1;
   else
-    /* Subtract 1 to mark the position of the last character we read.  */
+    /* Subtract 1 to mark the position of the last character we read,
+       and the characters that were pushed back, which come after it.  */
     loc.file_offset = (in_stream->st_file.ptr - in_stream->st_file.buf
-		       + in_stream->fileOffset - 1);
+		       + in_stream->fileOffset - 1
+		       - in_stream->pushedBackCount);
 
   return loc;
 }

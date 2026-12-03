@@ -1676,9 +1676,16 @@ parse_primary (gst_parser *p)
       break;
 
     case '(':
-      lex (p);
-      node = parse_required_expression (p);
-      lex_skip_mandatory (p, ')');
+      {
+	/* The expression starts at the parenthesis; this matters for
+	   the source code of a doit that begins with one.  */
+	YYLTYPE location = *loc (p, 0);
+	lex (p);
+	node = parse_required_expression (p);
+	lex_skip_mandatory (p, ')');
+	if (node)
+	  node->location = location;
+      }
       break;
 
     default:
