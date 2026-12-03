@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* save.c (load_normal_oops): Use ! instead of ~ to test
+	wrong_endianness.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (_gst_realloc_oop_table): Do nothing if the table would not
 	grow; the test of the unsigned size against zero was dead code.
 	(_gst_global_gc): Do not grow the OOP table past MAX_OOP_TABLE_SIZE,
