@@ -140,6 +140,20 @@ static inline gst_object instantiate_with (OOP class_oop,
 					   size_t numIndexFields,
 					   OOP *p_oop);
 
+/* Like instantiate_with, but answer NULL, without creating an object,
+   if the object would be too big to represent or if there is not
+   enough memory for it, instead of ending the program.  Used for
+   sizes that come from Smalltalk code.  */
+static inline gst_object try_instantiate_with (OOP class_oop,
+					       size_t numIndexFields,
+					       OOP *p_oop);
+
+/* The implementation of instantiate_with and try_instantiate_with.  */
+static inline gst_object instantiate_with_1 (OOP class_oop,
+					     size_t numIndexFields,
+					     OOP *p_oop,
+					     mst_Boolean may_fail);
+
 /* Create and return a new instance of class CLASS_OOP.  CLASS_OOP
    must be a class with no indexable fields.  The named instance
    variables of the new instance are initialized to _gst_nil_oop,
@@ -750,8 +764,26 @@ instantiate_with (OOP class_oop,
 		  size_t numIndexFields,
 		  OOP *p_oop)
 {
-  size_t numBytes, indexedBytes, alignedBytes;
+  return instantiate_with_1 (class_oop, numIndexFields, p_oop, false);
+}
+
+gst_object
+try_instantiate_with (OOP class_oop,
+		      size_t numIndexFields,
+		      OOP *p_oop)
+{
+  return instantiate_with_1 (class_oop, numIndexFields, p_oop, true);
+}
+
+gst_object
+instantiate_with_1 (OOP class_oop,
+		    size_t numIndexFields,
+		    OOP *p_oop,
+		    mst_Boolean may_fail)
+{
+  size_t numBytes, fixedBytes, indexedBytes, alignedBytes;
   intptr_t instanceSpec;
+  int shift;
   gst_object p_instance;
 
   instanceSpec = CLASS_INSTANCE_SPEC (class_oop);
@@ -761,14 +793,28 @@ instantiate_with (OOP class_oop,
       ("class without indexed instance variables passed to instantiate_with");
 #endif
 
-  indexedBytes = numIndexFields << _gst_log2_sizes[instanceSpec & ISP_SHAPE];
-  numBytes = sizeof (gst_object_header)
-    + SIZE_TO_BYTES(instanceSpec >> ISP_NUMFIXEDFIELDS)
-    + indexedBytes;
+  fixedBytes = sizeof (gst_object_header)
+    + SIZE_TO_BYTES(instanceSpec >> ISP_NUMFIXEDFIELDS);
+  shift = _gst_log2_sizes[instanceSpec & ISP_SHAPE];
+
+  /* The size of the object, in words, must fit in a SmallInteger;
+     keeping the size in bytes within MAX_ST_INT ensures that and
+     also that the computation below does not overflow.  */
+  if (may_fail
+      && numIndexFields > (size_t) (MAX_ST_INT - fixedBytes) >> shift)
+    return NULL;
+
+  indexedBytes = numIndexFields << shift;
+  numBytes = fixedBytes + indexedBytes;
 
   if COMMON ((instanceSpec & ISP_INDEXEDVARS) == GST_ISP_POINTER)
     {
-      p_instance = _gst_alloc_obj (numBytes, p_oop);
+      p_instance = may_fail
+	? _gst_try_alloc_obj (numBytes, p_oop)
+	: _gst_alloc_obj (numBytes, p_oop);
+      if UNCOMMON (!p_instance)
+	return NULL;
+
       p_instance->objClass = class_oop;
       nil_fill (p_instance->data,
 	        (instanceSpec >> ISP_NUMFIXEDFIELDS) + numIndexFields);
@@ -776,10 +822,21 @@ instantiate_with (OOP class_oop,
   else
     {
       alignedBytes = ROUNDED_BYTES (numBytes);
-      p_instance = instantiate_numbytes (class_oop,
-                                         p_oop,
-                                         instanceSpec,
-                                         alignedBytes);
+      if (may_fail)
+	{
+	  p_instance = _gst_try_alloc_obj (alignedBytes, p_oop);
+	  if UNCOMMON (!p_instance)
+	    return NULL;
+
+	  p_instance->objClass = class_oop;
+	  nil_fill (p_instance->data, instanceSpec >> ISP_NUMFIXEDFIELDS);
+	}
+      else
+	p_instance = instantiate_numbytes (class_oop,
+					   p_oop,
+					   instanceSpec,
+					   alignedBytes);
+
       INIT_UNALIGNED_OBJECT (*p_oop, alignedBytes - numBytes);
       memset (&p_instance->data[instanceSpec >> ISP_NUMFIXEDFIELDS], 0,
 	      indexedBytes);

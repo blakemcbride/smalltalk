@@ -1,5 +1,16 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* dict.inl (try_instantiate_with, instantiate_with_1): New.
+	(instantiate_with): Use instantiate_with_1.
+	* oop.c (_gst_try_alloc_obj): New.
+	(alloc_fixed_obj): Add MAY_FAIL argument.
+	* oop.h (_gst_try_alloc_obj): Declare.
+	* prims.def (Behavior basicNew:, Behavior new:, Behavior
+	basicNewInFixedSpace:): Use try_instantiate_with, and fail if the
+	size is too large instead of overflowing or exiting.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* dict.inl (index_oop_spec, index_oop_put_spec): Compare element
 	counts in the bounds check.  The old check let any index through
 	for objects with no indexed slots, and the byte offset could

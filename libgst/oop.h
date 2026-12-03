@@ -405,6 +405,12 @@ extern gst_object _gst_alloc_obj (size_t size,
 				  OOP *p_oop) 
   ATTRIBUTE_HIDDEN;
 
+/* Like _gst_alloc_obj, but answer NULL instead of ending the program
+   if there is not enough memory for the object.  */
+extern gst_object _gst_try_alloc_obj (size_t size,
+				      OOP *p_oop) 
+  ATTRIBUTE_HIDDEN;
+
 /* Allocate and return space for an object of SIZE words, without
    creating an OOP.  This is a special operation that is only needed
    at bootstrap time, so it does not care about garbage collection.  */

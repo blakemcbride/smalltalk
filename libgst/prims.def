@@ -2321,7 +2321,11 @@ primitive VMpr_Behavior_basicNewColon = 71 [succeed,fail,inlined]
 	  if (arg2 >= 0)
 	    {
 	      OOP result;
-	      instantiate_with (oop1, arg2, &result);
+	      if (!try_instantiate_with (oop1, arg2, &result))
+		{
+		  UNPOP (1);
+		  PRIM_FAILED;
+		}
 	      SET_STACKTOP (result);
 	      PRIM_SUCCEEDED;
 	    }
@@ -2350,7 +2354,11 @@ primitive VMpr_Behavior_newColonInitialize [succeed,fail,reload_ip]
 	  if (arg2 >= 0)
 	    {
 	      OOP result;
-	      instantiate_with (oop1, arg2, &result);
+	      if (!try_instantiate_with (oop1, arg2, &result))
+		{
+		  UNPOP (1);
+		  PRIM_FAILED;
+		}
 	      SET_STACKTOP (result);
 	      _gst_send_message_internal(_gst_initialize_symbol, 0, result, oop1);
 	      PRIM_SUCCEEDED_RELOAD_IP;
@@ -4649,7 +4657,11 @@ primitive VMpr_Behavior_basicNewFixedColon [succeed,fail]
 	  if (arg2 >= 0)
 	    {
 	      OOP result;
-	      instantiate_with (oop1, arg2, &result);
+	      if (!try_instantiate_with (oop1, arg2, &result))
+		{
+		  UNPOP (1);
+		  PRIM_FAILED;
+		}
 	      _gst_make_oop_fixed (result);
 	      SET_STACKTOP (result);
 	      PRIM_SUCCEEDED;
