@@ -204,6 +204,8 @@ of objects.'>
 	 semi-updated state."
 
 	<category: 'removing'>
+	"Removing elements would change aCollection if it is the receiver."
+	aCollection == self ifTrue: [self removeAll: aCollection copy. ^aCollection].
 	aCollection do: [:element | self remove: element].
 	^aCollection
     ]
@@ -213,6 +215,9 @@ of objects.'>
 	 element is absent, pass it to aBlock."
 
 	<category: 'removing'>
+	"Removing elements would change aCollection if it is the receiver."
+	aCollection == self 
+	    ifTrue: [self removeAll: aCollection copy ifAbsent: aBlock. ^aCollection].
 	aCollection 
 	    do: [:element | self remove: element ifAbsent: [aBlock cull: element]].
 	^aCollection

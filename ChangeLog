@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/Collection.st (removeAll:, removeAll:ifAbsent:): Remove the
+	elements of a copy when the argument is the receiver.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/Object.st (checkIndexableBounds:put:): Fix misspelling of
 	primitiveFailed.
 
