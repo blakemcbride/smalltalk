@@ -598,17 +598,14 @@ provide for writing collections sequentially.'>
 	prefix := aCollection size < 256 
 		    ifTrue: [ByteArray new: aCollection size]
 		    ifFalse: [Array new: aCollection size].
-	prefix
-	    at: 1 put: 0;
-	    at: 2 put: 1.
-	aCollection 
-	    from: 2
-	    to: aCollection size - 1
-	    keysAndValuesDo: 
-		[:i :ch | 
-		j := prefix at: i.
-		[j <= 1 or: [ch = (aCollection at: j)]] whileFalse: [j := prefix at: j].
-		prefix at: i + 1 put: j].
+	prefix at: 1 put: 0.
+	2 to: aCollection size
+	    do: 
+		[:i | 
+		j := prefix at: i - 1.
+		[j > 0 and: [(aCollection at: j) ~= (aCollection at: i - 1)]] 
+		    whileTrue: [j := prefix at: j].
+		prefix at: i put: j + 1].
 	^prefix
     ]
 

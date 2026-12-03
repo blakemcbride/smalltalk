@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/Stream.st (prefixTableFor:): Compute the Knuth-Morris-Pratt
+	failure function correctly, and support one-element patterns.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/SmallInt.st: Retry //, quo: and divExact: with
 	LargeIntegers when the primitive fails for two SmallIntegers.
 
