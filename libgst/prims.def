@@ -4631,8 +4631,11 @@ primitive VMpr_Behavior_basicNewFixed [succeed,fail]
 	{
 	  OOP result;
 	  instantiate (oop1, &result);
-	  _gst_make_oop_fixed (result);
+
+	  /* Put RESULT on the stack first: moving it to fixed space
+	     allocates memory and can start a garbage collection.  */
 	  SET_STACKTOP (result);
+	  _gst_make_oop_fixed (result);
 	  PRIM_SUCCEEDED;
 	}
     }
@@ -4662,8 +4665,11 @@ primitive VMpr_Behavior_basicNewFixedColon [succeed,fail]
 		  UNPOP (1);
 		  PRIM_FAILED;
 		}
-	      _gst_make_oop_fixed (result);
+
+	      /* Put RESULT on the stack first: moving it to fixed space
+		 allocates memory and can start a garbage collection.  */
 	      SET_STACKTOP (result);
+	      _gst_make_oop_fixed (result);
 	      PRIM_SUCCEEDED;
 	    }
 	}

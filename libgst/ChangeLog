@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* prims.def (Behavior basicNewInFixedSpace, Behavior
+	basicNewInFixedSpace:): Put the new object on the stack before
+	calling _gst_make_oop_fixed, which can start a garbage collection.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* dict.inl (try_instantiate_with, instantiate_with_1): New.
 	(instantiate_with): Use instantiate_with_1.
 	* oop.c (_gst_try_alloc_obj): New.
