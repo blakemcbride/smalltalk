@@ -611,6 +611,7 @@ to speed them up a bit.'>
 	<primitive: VMpr_LargeInteger_bitShift>
 	aNumber isInteger 
 	    ifFalse: [^SystemExceptions.WrongClass signalOn: aNumber mustBe: Integer].
+	self = 0 ifTrue: [^0].
 	aNumber > 0 
 	    ifFalse: 
 		["A shift past the last bit leaves only the sign."

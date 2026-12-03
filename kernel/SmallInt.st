@@ -365,7 +365,7 @@ represent signed 30 bit integers and are as efficient as possible.'>
 
 	<category: 'built ins'>
 	<primitive: VMpr_SmallInteger_bitShift>
-	^arg isSmallInteger 
+	^arg isInteger 
 	    ifFalse: [SystemExceptions.WrongClass signalOn: arg mustBe: Integer]
 	    ifTrue: [(LargeInteger fromInteger: self) bitShift: arg]
     ]

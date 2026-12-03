@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/SmallInt.st (bitShift:): Accept a LargeInteger count.
+	* kernel/LargeInt.st (bitShift:): Answer 0 for a zero receiver.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/LargeInt.st (bitShift:): Answer 0 or -1 for right shifts
 	past the last bit, and signal an error for left shifts by 2^32 bits
 	or more.
