@@ -1,5 +1,12 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/Fraction.st (*): Answer the Integer 0 when a factor is zero.
+	(raisedToInteger:): Answer 1 for a zero exponent.
+	(reciprocal): Answer an Integer when the numerator is 1 or -1, and
+	test the sign of the numerator, not of the denominator.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/ArrayColl.st (copyReplaceAll:with:): Answer a copy of the
 	receiver if the collection to replace is empty.
 	* kernel/SeqCollect.st (copyReplaceAll:with:): Likewise.

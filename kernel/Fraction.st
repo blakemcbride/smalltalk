@@ -87,8 +87,9 @@ fraction.'>
 	| num den gcd |
 	aNumber generality = self generality 
 	    ifFalse: [^self retryMultiplicationCoercing: aNumber].
-	aNumber numerator = 0 ifTrue: [^aNumber].
-	self numerator = 0 ifTrue: [^self].
+	"aNumber may be zero coerced to a Fraction; answer an Integer."
+	aNumber numerator = 0 ifTrue: [^0].
+	self numerator = 0 ifTrue: [^0].
 	num := numerator * aNumber numerator.
 	den := denominator * aNumber denominator.
 	aNumber == self 
@@ -506,6 +507,7 @@ fraction.'>
 
 	<category: 'optimized cases'>
 	anInteger < 0 ifTrue: [^self reciprocal raisedToInteger: 0 - anInteger].
+	anInteger = 0 ifTrue: [^1].
 	^Fraction numerator: (numerator raisedToInteger: anInteger)
 	    denominator: (denominator raisedToInteger: anInteger)
     ]
@@ -514,7 +516,8 @@ fraction.'>
 	"Return the reciprocal of the receiver"
 
 	<category: 'optimized cases'>
-	denominator < 0 
+	numerator abs = 1 ifTrue: [^denominator * numerator].
+	numerator < 0 
 	    ifTrue: 
 		[^Fraction numerator: denominator negated denominator: numerator negated]
 	    ifFalse: [^Fraction numerator: denominator denominator: numerator]
