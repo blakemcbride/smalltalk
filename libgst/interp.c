@@ -2556,16 +2556,37 @@ _gst_restore_object_pointers (void)
   SET_EXCEPT_FLAG (true);	/* force to import registers */
 }
 
-static RETSIGTYPE
-interrupt_on_signal (int sig)
+/* Stop the execution interrupted by SIGINT; called through the async
+   queue.  */
+static void
+stop_execution_async (OOP unused)
 {
   if (reentrancy_jmp_buf)
     stop_execution ();
-  else
+}
+
+static RETSIGTYPE
+interrupt_on_signal (int sig)
+{
+  static async_queue_entry e;
+
+  if (!reentrancy_jmp_buf)
     {
       _gst_set_signal_handler (sig, SIG_DFL);
       raise (sig);
     }
+  else if (reentrancy_jmp_buf->interpreter)
+    {
+      /* stop_execution can change the process lists, which the
+	 interpreter or the garbage collector may be using right now:
+	 let the interpreter call it.  */
+      e.func = stop_execution_async;
+      e.data = _gst_nil_oop;	/* the GC marks it */
+      _gst_async_call_internal (&e);
+    }
+  else
+    /* Only a longjmp can stop the compiler.  */
+    stop_execution ();
 }
 
 static void
