@@ -708,6 +708,7 @@ some access and manipulation methods.'>
 
 	<category: 'copying SequenceableCollections'>
 	| numOld newCollection sizeDifference newSubSize oldSubSize oldStart copySize index |
+	oldSubCollection isEmpty ifTrue: [^self copy].
 	numOld := self countSubCollectionOccurrencesOf: oldSubCollection.
 	newSubSize := newSubCollection size.
 	oldSubSize := oldSubCollection size.
@@ -1091,6 +1092,7 @@ some access and manipulation methods.'>
     countSubCollectionOccurrencesOf: aSubCollection [
 	<category: 'private methods'>
 	| colIndex subColIndex count |
+	aSubCollection isEmpty ifTrue: [^0].
 	colIndex := 1.
 	count := 0.
 	

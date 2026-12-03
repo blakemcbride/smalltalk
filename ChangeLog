@@ -1,5 +1,12 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/ArrayColl.st (copyReplaceAll:with:): Answer a copy of the
+	receiver if the collection to replace is empty.
+	* kernel/SeqCollect.st (copyReplaceAll:with:): Likewise.
+	(countSubCollectionOccurrencesOf:): Answer 0 for an empty collection.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/Number.st (sqrt, ln): Scale numbers that are out of the
 	range of FloatD by a power of two.
 	(log, log:): Use ln.

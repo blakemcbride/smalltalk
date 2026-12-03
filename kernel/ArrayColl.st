@@ -361,6 +361,7 @@ externally; I will not rearrange the order of the elements.'>
 
 	<category: 'copying Collections'>
 	| numOld newCollection sizeDifference newSubSize oldSubSize newStart oldStart copySize index |
+	oldSubCollection isEmpty ifTrue: [^self copy].
 	numOld := self countSubCollectionOccurrencesOf: oldSubCollection.
 	newSubSize := newSubCollection size.
 	oldSubSize := oldSubCollection size.
