@@ -2024,7 +2024,7 @@ _gst_to_wide_cstring (OOP stringOOP)
 
   string = (gst_unicode_string) OOP_TO_OBJ (stringOOP);
   len = oop_num_fields (stringOOP);
-  result = (wchar_t *) xmalloc (len + 1);
+  result = (wchar_t *) xmalloc ((len + 1) * sizeof (wchar_t));
   if (sizeof (wchar_t) == 4)
     memcpy (result, string->chars, len * sizeof (wchar_t));
   else

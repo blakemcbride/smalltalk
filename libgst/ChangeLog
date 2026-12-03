@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* dict.c (_gst_to_wide_cstring): Allocate LEN + 1 wide characters,
+	not LEN + 1 bytes.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* mpz.c (_gst_mpz_divexact): Answer zero if the divisor has more
 	limbs than the dividend, instead of calling mpn_divexact with
 	NSIZE < DSIZE.
