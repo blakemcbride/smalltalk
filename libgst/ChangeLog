@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* interp.c (_gst_nvmsg_send): Register the receiver, the selector and
+	the arguments with the incubator before creating the process.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* dict.c (grow_identity_dictionary): Copy the tally without
 	incrementing it; the callers increment it when they add a key.
 

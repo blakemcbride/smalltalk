@@ -2293,6 +2293,15 @@ _gst_nvmsg_send (OOP receiver,
   gst_process process;
   int i;
 
+  /* The caller may hold the receiver and the arguments only in C
+     variables, which the garbage collector does not see: protect them
+     until they are pushed on the stack of the new process.  */
+  INC_ADD_OOP (receiver);
+  if (sendSelector)
+    INC_ADD_OOP (sendSelector);
+  for (i = 0; i < sendArgs; i++)
+    INC_ADD_OOP (args[i]);
+
   processOOP = _gst_prepare_execution_environment ();
   INC_ADD_OOP (processOOP);
 
