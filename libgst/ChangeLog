@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (mourn_objects): Add to the objects that an earlier
+	collection left for the finalizers instead of dropping the new
+	ones, and do not let allocating the array start a collection.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* interp.c (_gst_async_call_internal): Claim the entry once, then
 	retry only the push.
 

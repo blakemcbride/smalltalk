@@ -1589,7 +1589,8 @@ void
 mourn_objects (void)
 {
   gst_object array;
-  long size;
+  OOP arrayOOP, oldArrayOOP;
+  long size, oldSize;
   gst_processor_scheduler processor;
 
   size = _gst_buffer_size () / sizeof (OOP);
@@ -1597,28 +1598,39 @@ mourn_objects (void)
     return;
 
   processor = (gst_processor_scheduler) OOP_TO_OBJ (_gst_processor_oop);
-  if (!IS_NIL (processor->gcArray))
+  if (IS_NIL (processor->gcSemaphore))
     {
-      _gst_errorf ("Too many garbage collections, finalizers missed!");
-      _gst_errorf ("This is a bug, please report.");
+      _gst_errorf ("Running finalizers before initialization.");
+      abort ();
     }
-  else
+
+  /* If the finalizers have not taken the objects that an earlier
+     collection left, add these to them.  */
+  oldArrayOOP = processor->gcArray;
+  oldSize = IS_NIL (oldArrayOOP) ? 0 : NUM_OOPS (OOP_TO_OBJ (oldArrayOOP));
+
+  /* Copy the buffer into an Array.  Allocating it must not start a
+     collection, which would reset the buffer and mourn objects itself:
+     like during a collection, oldspace grows instead.  */
+  _gst_gc_running++;
+  array = new_instance_with (_gst_array_class, oldSize + size, &arrayOOP);
+  _gst_gc_running--;
+  if (oldSize)
+    memcpy (array->data, OOP_TO_OBJ (oldArrayOOP)->data,
+	    oldSize * sizeof (OOP));
+  _gst_copy_buffer (&array->data[oldSize]);
+
+  processor = (gst_processor_scheduler) OOP_TO_OBJ (_gst_processor_oop);
+  processor->gcArray = arrayOOP;
+
+  /* An earlier collection already signaled the semaphore for the
+     objects it left.  */
+  if (!oldSize)
     {
-      /* Copy the buffer into an Array */
-      array = new_instance_with (_gst_array_class, size, &processor->gcArray);
-      _gst_copy_buffer (array->data);
-      if (!IS_NIL (processor->gcSemaphore))
-        {
-          static async_queue_entry e;
-          e.func = _gst_do_async_signal;
-          e.data = processor->gcSemaphore;
-          _gst_async_call_internal (&e);
-        }
-      else
-	{
-	  _gst_errorf ("Running finalizers before initialization.");
-	  abort ();
-	}
+      static async_queue_entry e;
+      e.func = _gst_do_async_signal;
+      e.data = processor->gcSemaphore;
+      _gst_async_call_internal (&e);
     }
 }
 
