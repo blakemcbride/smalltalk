@@ -166,6 +166,9 @@ static inline mst_Boolean incremental_gc_running (void);
    always passed, but you never know).  */
 static void reset_incremental_gc (OOP firstOOP);
 
+/* Count the free OOPs after a scavenge.  */
+static void count_free_oops (void);
+
 /* Compact the old objects.  Grow oldspace to NEWSIZE bytes.  */
 static void compact (size_t new_heap_limit);
 
@@ -1233,10 +1236,15 @@ _gst_scavenge (void)
 
   /* Check if oldspace had to be grown in emergency.  */
   size_t prev_heap_limit = _gst_mem.old->heap_limit;
+
+  /* alloc_oop counts the free OOPs down, but a scavenge frees OOPs
+     without counting them, so a low count often means only that eden
+     is full of dead objects.  Count again after this scavenge.  */
+  mst_Boolean low_on_oops =
+    _gst_mem.num_free_oops < LOW_WATER_OOP_THRESHOLD;
  
-  /* Force a GC as soon as possible if we're low on OOPs or memory.  */
-  if UNCOMMON (_gst_mem.num_free_oops < LOW_WATER_OOP_THRESHOLD
-     || _gst_mem.old->heap_total * 100.0 / _gst_mem.old->heap_limit >
+  /* Force a GC as soon as possible if we're low on memory.  */
+  if UNCOMMON (_gst_mem.old->heap_total * 100.0 / _gst_mem.old->heap_limit >
 	_gst_mem.grow_threshold_percent
      || _gst_mem.fixed->heap_total * 100.0 / _gst_mem.fixed->heap_limit >
 	_gst_mem.grow_threshold_percent)
@@ -1310,9 +1318,16 @@ _gst_scavenge (void)
   _gst_invalidate_croutine_cache ();
   mourn_objects ();
 
-  /* If tenuring had to grow oldspace, do a global garbage collection
-     now.  */
-  if (_gst_mem.old->heap_limit > prev_heap_limit)
+  if UNCOMMON (low_on_oops)
+    count_free_oops ();
+
+  /* If tenuring had to grow oldspace, or if the OOP table is still
+     nearly full, do a global garbage collection now; it grows the
+     table if needed.  */
+  if (_gst_mem.old->heap_limit > prev_heap_limit
+      || (low_on_oops
+	  && _gst_mem.num_free_oops * 100.0 / _gst_mem.ot_size <
+	     100 - _gst_mem.grow_threshold_percent))
     {
       _gst_global_gc (0);
       _gst_incremental_gc_step ();
@@ -1321,6 +1336,23 @@ _gst_scavenge (void)
 }
 
 
+/* Finish sweeping the OOP table, which frees the OOPs of the objects
+   that the last scavenge found dead, and set num_free_oops to the
+   exact number of free OOPs.  */
+static void
+count_free_oops (void)
+{
+  OOP oop;
+  int used = 0;
+
+  _gst_finish_incremental_gc ();
+  for (oop = _gst_mem.ot; oop <= _gst_mem.last_allocated_oop; oop++)
+    if (!IS_OOP_FREE (oop))
+      used++;
+
+  _gst_mem.num_free_oops = _gst_mem.ot_size - used;
+}
+
 mst_Boolean
 incremental_gc_running ()
 {
@@ -1826,9 +1858,12 @@ copy_oops (void)
 
   scan_grey_objects ();
 
-  /* Reset the new-space pointers */
+  /* Reset the new-space pointers.  alloc_oop may have lowered maxPtr
+     to force this collection; restore it.  */
   _gst_empty_context_pool ();
   _gst_mem.eden.allocPtr = _gst_mem.eden.minPtr;
+  _gst_mem.eden.maxPtr = (OOP *)
+    ((char *) _gst_mem.eden.minPtr + _gst_mem.eden.totalSize);
 }
 
 void

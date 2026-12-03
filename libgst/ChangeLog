@@ -1,5 +1,13 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (copy_oops): Restore eden.maxPtr, which alloc_oop lowers
+	to force a collection when it is low on OOPs.
+	(_gst_scavenge): When low on OOPs, scavenge and count the free OOPs
+	again before deciding on a global collection.
+	(count_free_oops): New.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (_gst_alloc_obj): Convert the size to words after a
 	scavenge too.
 
