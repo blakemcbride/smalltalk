@@ -992,14 +992,15 @@ index_oop_spec (OOP oop,
       maxByte -= (oop->flags & EMPTY_BYTES);				\
 									\
     base = (instanceSpec >> ISP_NUMFIXEDFIELDS) * sizeof (PTR);		\
-    index = base + index * sizeof(type);				\
 									\
-    /* Check that we're on bounds.  */					\
-    base += sizeof(type);						\
-    if UNCOMMON (index - base > maxByte - base)				\
+    /* Check that we're on bounds.  Compare element counts, so that	\
+       neither an object with no indexed slots nor an index too large	\
+       to be multiplied by sizeof(type) can pass.  */			\
+    if UNCOMMON (maxByte < base						\
+		 || index > (maxByte - base) / sizeof(type))		\
       return (NULL);							\
 									\
-    index -= sizeof(type);						\
+    index = base + (index - 1) * sizeof(type);				\
 									\
     /* Use a cast if unaligned accesses are supported, else memcpy.  */	\
     src = ((char *) object->data) + index;				\
@@ -1085,12 +1086,10 @@ index_oop_spec (OOP oop,
       case GST_ISP_POINTER:
         maxIndex = NUM_WORDS (object);
         base = instanceSpec >> ISP_NUMFIXEDFIELDS;
-        index += base;
-        base++;
-        if UNCOMMON (index - base > maxIndex - base)
+        if UNCOMMON (maxIndex < base || index > maxIndex - base)
 	  return (NULL);
 
-        return (object->data[index - 1]);
+        return (object->data[base + index - 1]);
     }
 #undef DO_INDEX_OOP
 
@@ -1127,15 +1126,16 @@ index_oop_put_spec (OOP oop,
         if (sizeof (type) <= sizeof (PTR))				\
           maxByte -= (oop->flags & EMPTY_BYTES);			\
 									\
-          base = (instanceSpec >> ISP_NUMFIXEDFIELDS) * sizeof (PTR);	\
-          index = base + index * sizeof(type);				\
+        base = (instanceSpec >> ISP_NUMFIXEDFIELDS) * sizeof (PTR);	\
 									\
-        /* Check that we're on bounds.  */				\
-        base += sizeof(type);						\
-        if UNCOMMON (index - base > maxByte - base)			\
+        /* Check that we're on bounds.  Compare element counts, so	\
+           that neither an object with no indexed slots nor an index	\
+           too large to be multiplied by sizeof(type) can pass.  */	\
+        if UNCOMMON (maxByte < base					\
+		     || index > (maxByte - base) / sizeof(type))	\
           return (false);						\
 									\
-        index -= sizeof(type);						\
+        index = base + (index - 1) * sizeof(type);			\
 									\
         /* Use a cast if unaligned accesses are ok, else memcpy.  */	\
         if (sizeof (type) <= sizeof (PTR))				\
@@ -1253,12 +1253,10 @@ index_oop_put_spec (OOP oop,
       case GST_ISP_POINTER:
         maxIndex = NUM_WORDS (object);
         base = instanceSpec >> ISP_NUMFIXEDFIELDS;
-        index += base;
-        base++;
-        if UNCOMMON (index - base > maxIndex - base)
+        if UNCOMMON (maxIndex < base || index > maxIndex - base)
 	  return (false);
 
-        object->data[index - 1] = value;
+        object->data[base + index - 1] = value;
         return (true);
     }
 #undef DO_INDEX_OOP_PUT

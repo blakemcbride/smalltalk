@@ -1,3 +1,10 @@
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
+	* dict.inl (index_oop_spec, index_oop_put_spec): Compare element
+	counts in the bounds check.  The old check let any index through
+	for objects with no indexed slots, and the byte offset could
+	overflow for very large indices.
+
 2026-10-05  Blake McBride  <blake@mcbridemail.com>
 
 	* Makefile.am: Use a suffix rule for gperf.
