@@ -123,8 +123,11 @@ _gst_heap_create (PTR address, int size)
 
   hdp = &mtemp;
   memset ((char *) hdp, 0, sizeof (mtemp));
-  hdp->areasize = size;
-  hdp->base = _gst_osmem_reserve (address, size);
+
+  /* The heap descriptor takes HEAP_DELTA bytes: reserve them on top of
+     SIZE, so that SIZE bytes can be allocated from the heap.  */
+  hdp->areasize = size + HEAP_DELTA;
+  hdp->base = _gst_osmem_reserve (address, hdp->areasize);
 
   if (!hdp->base)
     return NULL;

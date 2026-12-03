@@ -1,5 +1,14 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* heap.c (_gst_heap_create): Reserve room for the heap descriptor
+	on top of the requested size.
+	* oop.c (_gst_init_oop_table): Reserve room for the characters and
+	builtin objects too, and remember the size reserved.
+	(_gst_grow_full_oop_table, _gst_global_gc): Grow the OOP table up to
+	that size.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (copy_oops): Restore eden.maxPtr, which alloc_oop lowers
 	to force a collection when it is low on OOPs.
 	(_gst_scavenge): When low on OOPs, scavenge and count the free OOPs

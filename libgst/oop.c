@@ -98,6 +98,9 @@ int _gst_gc_running = 0;
 /* This is the memory area which holds the object table.  */
 static heap oop_heap;
 
+/* The largest size of the OOP table that fits in oop_heap.  */
+static size_t max_oop_table_size;
+
 /* This vector holds the storage for all the Character objects in the
    system.  Since all character objects are unique, we pre-allocate
    space for 256 of them, and treat them as special built-ins when
@@ -438,9 +441,15 @@ _gst_init_oop_table (PTR address, size_t size)
 {
   int i;
 
+  /* Reserve room for the characters and builtin objects too, which
+     come before _gst_mem.ot.  */
   oop_heap = NULL;
   for (i = MAX_OOP_TABLE_SIZE; i && !oop_heap; i >>= 1)
-    oop_heap = _gst_heap_create (address, i * sizeof (struct oop_s));
+    {
+      oop_heap = _gst_heap_create (address,
+				   (i - FIRST_OOP_INDEX) * sizeof (struct oop_s));
+      max_oop_table_size = i;
+    }
 
   if (!oop_heap)
     nomemory (true);
@@ -534,7 +543,7 @@ _gst_grow_full_oop_table (void)
 {
   size_t newSize = MIN (_gst_mem.ot_size
 			* (100 + _gst_mem.space_grow_rate) / 100,
-			MAX_OOP_TABLE_SIZE);
+			max_oop_table_size);
 
   if (newSize <= _gst_mem.ot_size || !_gst_realloc_oop_table (newSize))
     _gst_oop_table_full ();
@@ -1500,12 +1509,12 @@ reset_incremental_gc (OOP firstOOP)
     (_gst_mem.last_allocated_oop - _gst_mem.ot);
 
   /* Check if it's time to grow the OOP table.  It cannot grow past
-     MAX_OOP_TABLE_SIZE, the size of the memory reserved for it.  */
+     max_oop_table_size, the size of the memory reserved for it.  */
   if (_gst_mem.num_free_oops * 100.0 / _gst_mem.ot_size <
 	100 - _gst_mem.grow_threshold_percent)
     _gst_realloc_oop_table (MIN (_gst_mem.ot_size
 				 * (100 + _gst_mem.space_grow_rate) / 100,
-				 MAX_OOP_TABLE_SIZE));
+				 max_oop_table_size));
 
   /* If even that left almost no free OOPs, every allocation would start
      another global garbage collection.  Give up instead.  */
