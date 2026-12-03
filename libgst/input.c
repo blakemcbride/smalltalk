@@ -726,8 +726,8 @@ YYLTYPE
 _gst_get_location (void)
 {
   YYLTYPE loc;
-  loc.first_line = in_stream->line;
-  loc.first_column = in_stream->column;
+  loc.first_line = in_stream ? in_stream->line : 0;
+  loc.first_column = in_stream ? in_stream->column : 0;
 
   if (!in_stream || in_stream->fileOffset == -1)
     loc.file_offset = -1;
