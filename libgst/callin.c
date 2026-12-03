@@ -1055,7 +1055,10 @@ _gst_register_oop_array (OOP **first, OOP **last)
       else if (first > entry->first)
 	p = &(*p)->rb_right;
       else
-	entry->usage++;
+	{
+	  entry->usage++;
+	  return;
+	}
     }
 
   node = (oop_array_registry *) xmalloc(sizeof(oop_array_registry));

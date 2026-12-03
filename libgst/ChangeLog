@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* callin.c (_gst_register_oop_array): Return after counting another
+	registration of the same array.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* gstpriv.h (FROM_INT, INT_OVERFLOW): Shift unsigned values.
 	* prims.def (SmallInteger bitShift:): Likewise.
 	* oop.c (_gst_make_oop_weak, check_weak_refs): Convert the tree
