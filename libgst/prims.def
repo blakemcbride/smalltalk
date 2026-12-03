@@ -1176,7 +1176,7 @@ primitive VMpr_LargeInteger_bitInvert [uses_gmp]
 primitive VMpr_LargeInteger_bitShift [uses_gmp]
 {
 #ifdef HAVE_GMP
-  int n;
+  intptr_t n;
   gst_mpz a = { 0, 0, NULL };
   gst_mpz c = { 0, 0, NULL };
   OOP oop1, oop2, oop3;
@@ -1184,7 +1184,10 @@ primitive VMpr_LargeInteger_bitShift [uses_gmp]
   _gst_primitives_executed++;
   oop2 = POP_OOP ();
   oop1 = POP_OOP ();
-  if COMMON (IS_INT (oop2))
+
+  /* The mpz functions take an unsigned int as the shift count.  Leave
+     larger left shifts to Smalltalk code.  */
+  if COMMON (IS_INT (oop2) && TO_INT (oop2) <= (intptr_t) UINT_MAX)
     n = TO_INT (oop2);
   else
     {
@@ -1202,10 +1205,12 @@ primitive VMpr_LargeInteger_bitShift [uses_gmp]
       PRIM_FAILED;
     }
 
+  /* Right shifts by more than UINT_MAX bits give the same result as
+     a shift by UINT_MAX, which is more than the size of any number.  */
   if (n > 0)
     _gst_mpz_mul_2exp (&c, &a, n);
   else
-    _gst_mpz_div_2exp (&c, &a, -n);
+    _gst_mpz_div_2exp (&c, &a, -n > (intptr_t) UINT_MAX ? UINT_MAX : -n);
 
   oop3 = _gst_oop_from_mpz (&c);
   _gst_mpz_clear (&a);

@@ -611,9 +611,17 @@ to speed them up a bit.'>
 	<primitive: VMpr_LargeInteger_bitShift>
 	aNumber isInteger 
 	    ifFalse: [^SystemExceptions.WrongClass signalOn: aNumber mustBe: Integer].
-	^aNumber > 0 
-	    ifTrue: [self basicLeftShift: aNumber]
-	    ifFalse: [self basicRightShift: aNumber negated]
+	aNumber > 0 
+	    ifFalse: 
+		["A shift past the last bit leaves only the sign."
+		aNumber negated >= (self size * 8) 
+		    ifTrue: [^self negative ifTrue: [-1] ifFalse: [0]].
+		^self basicRightShift: aNumber negated].
+	aNumber >= 16r100000000 
+	    ifTrue: 
+		[^SystemExceptions.InvalidArgument signalOn: aNumber
+		    reason: 'shift count too large'].
+	^self basicLeftShift: aNumber
     ]
 
     raisedToInteger: n [

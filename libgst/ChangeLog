@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* prims.def (LargeInteger bitShift:): Do not truncate the shift
+	count to an int; fail for left shifts by more than UINT_MAX bits.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* save.c (load_snapshot): Increment _gst_gc_running while the
 	objects are loaded and relocated, so that running out of memory
 	grows the heap instead of starting a garbage collection.
