@@ -854,7 +854,7 @@ All classes in the system are subclasses of me.'>
 	shape == #int ifTrue: [size := 31].
 	shape == #uint64 ifTrue: [size := 64].
 	shape == #int64 ifTrue: [size := 63].
-	size isNil ifTrue: [^self primtiveFailed].
+	size isNil ifTrue: [^self primitiveFailed].
 	^SystemExceptions.ArgumentOutOfRange 
 	    signalOn: object
 	    mustBeBetween: (size odd ifTrue: [-1 bitShift: size] ifFalse: [0])

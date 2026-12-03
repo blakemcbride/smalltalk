@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/Object.st (checkIndexableBounds:put:): Fix misspelling of
+	primitiveFailed.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/Float.st (truncated): Signal an ArithmeticError for
 	infinities and NaNs instead of answering the receiver.
 
