@@ -329,8 +329,13 @@ _gst_init_mem (size_t eden, size_t survivor, size_t old,
   if (big_object_threshold)
     _gst_mem.big_object_threshold = big_object_threshold;
 
+  /* Objects in new space must fit in eden, and also in a survivor
+     space, or the scavenger cannot copy them.  */
   if (_gst_mem.eden.totalSize < _gst_mem.big_object_threshold)
     _gst_mem.big_object_threshold = _gst_mem.eden.totalSize;
+
+  if (_gst_mem.surv[0].totalSize < _gst_mem.big_object_threshold)
+    _gst_mem.big_object_threshold = _gst_mem.surv[0].totalSize;
 
   if (grow_threshold_percent)
     _gst_mem.grow_threshold_percent = grow_threshold_percent;

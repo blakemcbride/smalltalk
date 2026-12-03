@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (_gst_init_mem): Do not let the big object threshold exceed
+	the size of a survivor space.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* dict.inl (INT_CONVERTS_EXACTLY): New.
 	* prims.def (FloatD, FloatE, FloatQ arithmetic): Fail for a
 	SmallInteger argument that does not convert exactly.
