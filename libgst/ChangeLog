@@ -1,5 +1,9 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* mpz.c (_gst_mpz_tdiv_qr): Drop the zero limbs of the remainder.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* prims.def (LargeInteger bitShift:): Round right shifts of negative
 	numbers towards minus infinity.
 

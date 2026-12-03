@@ -393,6 +393,11 @@ _gst_mpz_tdiv_qr (gst_mpz *quot, gst_mpz *rem, const gst_mpz *num, const gst_mpz
 
   qsize -=  qp[qsize - 1] == 0;
 
+  /* The remainder can be shorter than the divisor, or zero: drop the
+     zero limbs, so that a zero remainder has size 0.  */
+  while (dsize > 0 && rp[dsize - 1] == 0)
+    dsize--;
+
   quot->size = sign_quotient >= 0 ? qsize : -qsize;
   rem->size = sign_remainder >= 0 ? dsize : -dsize;
   alloca (0);
