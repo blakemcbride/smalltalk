@@ -1,5 +1,12 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* input.c (_gst_get_source_string): Discard buffered text only up
+	to the end of the source just compiled, keep -1 in fileOffset, and
+	never read outside the buffer.
+	* lex.c (_gst_yylex): Put the end of input after the last character.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* prims.def (SmallInteger /, SmallInteger //, SmallInteger quo:):
 	Fail if the result does not fit in a SmallInteger.
 

@@ -405,7 +405,11 @@ _gst_yylex (PTR lvalp, YYLTYPE *llocp)
 	}
     }
 
+  /* The end of the input is just after the last character read.  */
   *llocp = _gst_get_location ();
+  if (llocp->file_offset != -1)
+    llocp->file_offset++;
+
   return (EOF);
 }
 

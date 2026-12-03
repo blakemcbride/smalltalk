@@ -544,22 +544,51 @@ _gst_get_source_string (off_t startPos, off_t endPos)
       return (_gst_nil_oop);
     }
 
-   if (startPos == -1) 
+  if (startPos == -1 || in_stream->fileOffset == -1)
     result = _gst_string_new (p);
   else
-    result = _gst_counted_string_new (p + (startPos - in_stream->fileOffset),
-				      endPos - startPos);
+    {
+      /* Never read outside the buffer, even if the positions are
+	 off (for example because of pushed-back characters).  */
+      off_t from = startPos - in_stream->fileOffset;
+      off_t to = endPos - in_stream->fileOffset;
+      off_t avail = (in_stream->type == STREAM_STRING
+		     ? (off_t) strlen (p)
+		     : in_stream->st_oop.end - p);
+
+      if (from < 0)
+	from = 0;
+      if (to > avail)
+	to = avail;
+      if (to < from)
+	to = from;
+
+      result = _gst_counted_string_new (p + from, to - from);
+    }
 
   if (in_stream->type != STREAM_STRING)
     {
-      /* Copy back to the beginning of the buffer to save memory.  */
-      size = in_stream->st_oop.end - in_stream->st_oop.ptr;
+      /* Copy back to the beginning of the buffer to save memory.  The
+	 lexer may already have read past ENDPOS, the end of the source
+	 just compiled, to find the next tokens; that text belongs to
+	 the next statement, so discard only up to ENDPOS.  */
+      char *buf = in_stream->st_oop.buf;
+      off_t consumed = in_stream->st_oop.ptr - buf;
+      if (endPos != -1 && in_stream->fileOffset != -1
+	  && endPos - in_stream->fileOffset >= 0
+	  && endPos - in_stream->fileOffset < consumed)
+	consumed = endPos - in_stream->fileOffset;
+
+      size = in_stream->st_oop.end - (buf + consumed);
       if (size)
-	memmove (in_stream->st_oop.buf, in_stream->st_oop.ptr, size);
-      in_stream->st_oop.buf[size] = 0;
-      in_stream->fileOffset += in_stream->st_oop.ptr - in_stream->st_oop.buf;
-      in_stream->st_oop.ptr = in_stream->st_oop.buf;
-      in_stream->st_oop.end = in_stream->st_oop.buf + size;
+	memmove (buf, buf + consumed, size);
+      buf[size] = 0;
+
+      /* -1 means that positions are not known; keep it.  */
+      if (in_stream->fileOffset != -1)
+	in_stream->fileOffset += consumed;
+      in_stream->st_oop.ptr -= consumed;
+      in_stream->st_oop.end = buf + size;
     }
 
   return result;
