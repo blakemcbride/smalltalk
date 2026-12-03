@@ -1,5 +1,9 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/LookupTable.st (at:put:): Ignore a nil key.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/OrderColl.st (addAll:, addAll:afterIndex:, addAllFirst:,
 	addAllLast:, basicAddAllLast:): Add a copy of the collection when it
 	is the receiver.

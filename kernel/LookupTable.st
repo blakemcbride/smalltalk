@@ -67,6 +67,10 @@ equality comparison message #= to determine equivalence of indices.'>
 
 	<category: 'accessing'>
 	| index |
+	"nil marks the empty slots, so it cannot be a key.  Ignore it, like
+	 HashedCollection>>#add: does, rather than counting an element that
+	 cannot be found."
+	key isNil ifTrue: [^value].
 	index := self findIndex: key.
 	(self primAt: index) isNil 
 	    ifTrue: 
