@@ -217,7 +217,13 @@ alloc_oop (PTR objData, intptr_t flags)
   if UNCOMMON (_gst_mem.num_free_oops-- < LOW_WATER_OOP_THRESHOLD)
     _gst_mem.eden.maxPtr = _gst_mem.eden.allocPtr;
   if (oop > _gst_mem.last_allocated_oop)
-    _gst_mem.last_allocated_oop = oop;
+    {
+      /* Objects allocated directly in old space do not cause the garbage
+	 collection forced above, so the table can fill up: grow it.  */
+      if UNCOMMON (oop >= &_gst_mem.ot[_gst_mem.ot_size])
+	_gst_grow_full_oop_table ();
+      _gst_mem.last_allocated_oop = oop;
+    }
 
   oop->object = (gst_object) objData;
   oop->flags = flags;

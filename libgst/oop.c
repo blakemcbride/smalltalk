@@ -500,9 +500,10 @@ _gst_realloc_oop_table (size_t newSize)
 {
   size_t bytes;
 
-  bytes = (newSize - _gst_mem.ot_size) * sizeof (struct oop_s);
-  if (bytes < 0)
+  if (newSize <= _gst_mem.ot_size)
     return (true);
+
+  bytes = (newSize - _gst_mem.ot_size) * sizeof (struct oop_s);
 
   if (!_gst_heap_sbrk (oop_heap, bytes))
     {
@@ -515,6 +516,25 @@ _gst_realloc_oop_table (size_t newSize)
   _gst_mem.num_free_oops += newSize - _gst_mem.ot_size;
   _gst_mem.ot_size = newSize;
   return (true);
+}
+
+void
+_gst_oop_table_full (void)
+{
+  fputs ("\n\n[Memory allocation failure]"
+	 "\nToo many objects: the OOP table is full.\n", stderr);
+  exit (1);
+}
+
+void
+_gst_grow_full_oop_table (void)
+{
+  size_t newSize = MIN (_gst_mem.ot_size
+			* (100 + _gst_mem.space_grow_rate) / 100,
+			MAX_OOP_TABLE_SIZE);
+
+  if (newSize <= _gst_mem.ot_size || !_gst_realloc_oop_table (newSize))
+    _gst_oop_table_full ();
 }
 
 void
@@ -1446,11 +1466,18 @@ reset_incremental_gc (OOP firstOOP)
   _gst_mem.num_free_oops = _gst_mem.ot_size -
     (_gst_mem.last_allocated_oop - _gst_mem.ot);
 
-  /* Check if it's time to grow the OOP table.  */
+  /* Check if it's time to grow the OOP table.  It cannot grow past
+     MAX_OOP_TABLE_SIZE, the size of the memory reserved for it.  */
   if (_gst_mem.num_free_oops * 100.0 / _gst_mem.ot_size <
 	100 - _gst_mem.grow_threshold_percent)
-    _gst_realloc_oop_table (_gst_mem.ot_size
-      * (100 + _gst_mem.space_grow_rate) / 100);
+    _gst_realloc_oop_table (MIN (_gst_mem.ot_size
+				 * (100 + _gst_mem.space_grow_rate) / 100,
+				 MAX_OOP_TABLE_SIZE));
+
+  /* If even that left almost no free OOPs, every allocation would start
+     another global garbage collection.  Give up instead.  */
+  if UNCOMMON (_gst_mem.num_free_oops < LOW_WATER_OOP_THRESHOLD)
+    _gst_oop_table_full ();
 
 #if defined (GC_DEBUG_OUTPUT)
   printf ("Last allocated OOP %p\n"

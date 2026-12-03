@@ -1,5 +1,15 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (_gst_realloc_oop_table): Do nothing if the table would not
+	grow; the test of the unsigned size against zero was dead code.
+	(_gst_global_gc): Do not grow the OOP table past MAX_OOP_TABLE_SIZE,
+	and exit if it is still almost full after the collection.
+	(_gst_oop_table_full, _gst_grow_full_oop_table): New.
+	* oop.h (_gst_oop_table_full, _gst_grow_full_oop_table): Declare.
+	* oop.inl (alloc_oop): Grow the table when it is full.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (_gst_init_mem): Do not let the big object threshold exceed
 	the size of a survivor space.
 

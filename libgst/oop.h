@@ -430,6 +430,16 @@ extern void _gst_grow_memory_to (size_t size)
 extern mst_Boolean _gst_realloc_oop_table (size_t newSize) 
   ATTRIBUTE_HIDDEN;
 
+/* Print an error message and exit, because there is no room left for
+   new objects in the OOP table.  */
+extern void _gst_oop_table_full (void)
+  ATTRIBUTE_NORETURN ATTRIBUTE_HIDDEN;
+
+/* Grow the OOP table, which has no free OOPs left, or call
+   _gst_oop_table_full if it cannot grow.  */
+extern void _gst_grow_full_oop_table (void)
+  ATTRIBUTE_HIDDEN;
+
 /* Move OOP to oldspace.  */
 extern void _gst_tenure_oop (OOP oop) 
   ATTRIBUTE_HIDDEN;
