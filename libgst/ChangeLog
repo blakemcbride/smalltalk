@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* interp.c (change_process_context): Enable the async queue only if
+	the new process has not disabled interrupts, and handle queued
+	signals when it is enabled again.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* mpz.c (_gst_mpz_tdiv_qr): Drop the zero limbs of the remainder.
 
 2026-12-03  Blake McBride  <blake@mcbridemail.com>

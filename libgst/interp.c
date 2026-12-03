@@ -1323,8 +1323,10 @@ change_process_context (OOP newProcess)
 
       processor->activeProcess = newProcess;
       process = (gst_process) OOP_TO_OBJ (newProcess);
+      /* INTERRUPTS counts the #disableInterrupts that were not yet
+	 matched by an #enableInterrupts.  */
       enable_async_queue = IS_NIL (process->interrupts)
-		           || TO_INT (process->interrupts) >= 0;
+		           || TO_INT (process->interrupts) <= 0;
 
       resume_suspended_context (process->suspendedContext);
 
@@ -1342,6 +1344,11 @@ change_process_context (OOP newProcess)
          - by doing Semaphore>>#wait -- and then most likely your blocking
            section has terminated (see RecursionLock>>#critical: for an
            example).  */
+
+      /* Signals may have been queued while interrupts were disabled:
+	 handle them as soon as possible.  */
+      if (enable_async_queue && !async_queue_enabled)
+	SET_EXCEPT_FLAG (true);
 
       async_queue_enabled = enable_async_queue;
     }
