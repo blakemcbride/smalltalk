@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (_gst_swap_objects): Remember which objects were weak before
+	making them non-weak, and make them weak again at their new OOPs.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* interp.c (change_process_context): Enable the async queue only if
 	the new process has not disabled interrupts, and handle queued
 	signals when it is enabled again.

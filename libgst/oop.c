@@ -666,15 +666,19 @@ _gst_swap_objects (OOP oop1,
 {
   struct oop_s tempOOP;
   inc_ptr incPtr;
+  mst_Boolean weak1 = (oop1->flags & F_WEAK) != 0;
+  mst_Boolean weak2 = (oop2->flags & F_WEAK) != 0;
 
   incPtr = INC_SAVE_POINTER ();
   INC_ADD_OOP (oop1);
   INC_ADD_OOP (oop2);
 
-  if (oop2->flags & F_WEAK)
+  /* The table of weak objects is indexed by OOP: take them out now, and
+     put them back after the swap.  This also clears F_WEAK.  */
+  if (weak2)
     _gst_make_oop_non_weak (oop2);
 
-  if (oop1->flags & F_WEAK)
+  if (weak1)
     _gst_make_oop_non_weak (oop1);
 
   /* Put the two objects in the same generation.  FIXME: this can be
@@ -707,10 +711,11 @@ _gst_swap_objects (OOP oop1,
       oop2->flags ^= F_REACHABLE;
     }
 
-  if (oop2->flags & F_WEAK)
+  /* The objects, and their weakness, have changed places.  */
+  if (weak1)
     _gst_make_oop_weak (oop2);
 
-  if (oop1->flags & F_WEAK)
+  if (weak2)
     _gst_make_oop_weak (oop1);
 
   INC_RESTORE_POINTER (incPtr);
