@@ -173,6 +173,9 @@ on content (such as add:after:)'>
 
 	<category: 'adding'>
 	| index |
+	"Making room would change aCollection if it is the receiver."
+	aCollection == self 
+	    ifTrue: [self addAll: aCollection copy. ^aCollection].
 	self makeRoomLastFor: aCollection size.
 	index := lastIndex + 1.
 	lastIndex := lastIndex + aCollection size.
@@ -201,6 +204,9 @@ on content (such as add:after:)'>
 	| index |
 	(i between: 0 and: self size) 
 	    ifFalse: [^SystemExceptions.IndexOutOfRange signalOn: self withIndex: i].
+	"Making room would change newCollection if it is the receiver."
+	newCollection == self 
+	    ifTrue: [self addAll: newCollection copy afterIndex: i. ^newCollection].
 	index := i + firstIndex.
 	self makeRoomLastFor: newCollection size.
 	lastIndex to: index
@@ -236,6 +242,9 @@ on content (such as add:after:)'>
 
 	<category: 'adding'>
 	| index |
+	"Making room would change aCollection if it is the receiver."
+	aCollection == self 
+	    ifTrue: [self addAllFirst: aCollection copy. ^aCollection].
 	self makeRoomFirstFor: aCollection size.
 	index := firstIndex := firstIndex - aCollection size.
 	aCollection do: 
@@ -251,6 +260,9 @@ on content (such as add:after:)'>
 
 	<category: 'adding'>
 	| index |
+	"Making room would change aCollection if it is the receiver."
+	aCollection == self 
+	    ifTrue: [self addAllLast: aCollection copy. ^aCollection].
 	self makeRoomLastFor: aCollection size.
 	index := lastIndex + 1.
 	lastIndex := lastIndex + aCollection size.
@@ -393,6 +405,9 @@ on content (such as add:after:)'>
 
 	<category: 'private methods'>
 	| index |
+	"Making room would change aCollection if it is the receiver."
+	aCollection == self 
+	    ifTrue: [self basicAddAllLast: aCollection copy. ^aCollection].
 	self makeRoomLastFor: aCollection size.
 	index := lastIndex + 1.
 	lastIndex := lastIndex + aCollection size.

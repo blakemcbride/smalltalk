@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/OrderColl.st (addAll:, addAll:afterIndex:, addAllFirst:,
+	addAllLast:, basicAddAllLast:): Add a copy of the collection when it
+	is the receiver.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/Fraction.st (*): Answer the Integer 0 when a factor is zero.
 	(raisedToInteger:): Answer 1 for a zero exponent.
 	(reciprocal): Answer an Integer when the numerator is 1 or -1, and
