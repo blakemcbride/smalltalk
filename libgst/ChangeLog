@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (_gst_grey_oop_range): Touch the first byte of the range
+	rather than the start of its first page.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* interp.c (_gst_nvmsg_send): Register the receiver, the selector and
 	the arguments with the incubator before creating the process.
 

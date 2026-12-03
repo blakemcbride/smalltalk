@@ -1685,11 +1685,15 @@ _gst_grey_oop_range (PTR from, size_t size)
 {
 #ifndef NO_SIGSEGV_HANDLING
   volatile char *last, *page;
+  intptr_t pagesize = getpagesize ();
 
-  for (last = ((char *)from) + size,
-       page = ((char *)from) - ((intptr_t) from & (getpagesize() - 1));
+  /* Touch one byte of each page that the range spans, so that the
+     write barrier sees the pages as written.  Only touch bytes inside
+     the range: the start of the first page may belong to another
+     object, or lie outside the buffer.  */
+  for (last = ((char *)from) + size, page = (char *) from;
        page < last;
-       page += getpagesize())
+       page = page - ((intptr_t) page & (pagesize - 1)) + pagesize)
     *page = *page;
 #endif
 }
