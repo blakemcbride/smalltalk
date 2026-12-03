@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (reset_incremental_gc): When few OOPs are free past the last
+	allocated one, count the unused OOPs below it too, and grow the
+	table regardless of the growth threshold before giving up.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (_gst_init_mem): Allocate the mark queue only once.
 
 2026-12-03  Blake McBride  <blake@mcbridemail.com>

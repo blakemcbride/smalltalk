@@ -1521,10 +1521,21 @@ reset_incremental_gc (OOP firstOOP)
 				 * (100 + _gst_mem.space_grow_rate) / 100,
 				 max_oop_table_size));
 
-  /* If even that left almost no free OOPs, every allocation would start
-     another global garbage collection.  Give up instead.  */
+  /* That count leaves out the OOPs below the last allocated one that
+     are free or hold dead objects, which alloc_oop reuses.  When it is
+     low, count them too; if they are few as well, grow the table
+     whatever the growth threshold, or give up if it cannot grow:
+     otherwise every allocation would start another collection.  */
   if UNCOMMON (_gst_mem.num_free_oops < LOW_WATER_OOP_THRESHOLD)
-    _gst_oop_table_full ();
+    {
+      for (oop = _gst_mem.last_swept_oop + 1;
+	   oop < _gst_mem.last_allocated_oop; oop++)
+	if (!IS_OOP_VALID_GC (oop))
+	  _gst_mem.num_free_oops++;
+
+      if (_gst_mem.num_free_oops < LOW_WATER_OOP_THRESHOLD)
+	_gst_grow_full_oop_table ();
+    }
 
 #if defined (GC_DEBUG_OUTPUT)
   printf ("Last allocated OOP %p\n"
