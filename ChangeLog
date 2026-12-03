@@ -1,5 +1,12 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/Number.st (sqrt, ln): Scale numbers that are out of the
+	range of FloatD by a power of two.
+	(log, log:): Use ln.
+	(isOutOfFloatDRange:, binaryExponent): New.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/Number.st (retryRelationalOp:coercing:,
 	retryEqualityCoercing:, retryInequalityCoercing:): Compare Floats
 	with Integers that do not convert exactly by their exact values.

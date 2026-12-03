@@ -854,7 +854,14 @@ implicit type coercing code for binary operations.'>
 	"Answer the square root of the receiver"
 
 	<category: 'misc math'>
-	^self asFloatD sqrt
+	| f e |
+	f := self asFloatD.
+	(self isOutOfFloatDRange: f) ifFalse: [^f sqrt].
+
+	"Take the square root of the mantissa and halve the exponent."
+	e := self binaryExponent.
+	e odd ifTrue: [e := e - 1].
+	^(self * (2 raisedTo: e negated)) asFloatD sqrt timesTwoPower: e // 2
     ]
 
     exp [
@@ -868,7 +875,31 @@ implicit type coercing code for binary operations.'>
 	"Answer log base e of the receiver"
 
 	<category: 'misc math'>
-	^self asFloatD ln
+	| f e |
+	f := self asFloatD.
+	(self isOutOfFloatDRange: f) ifFalse: [^f ln].
+
+	"Add the logarithm of the mantissa and that of the power of two."
+	e := self binaryExponent.
+	^(self * (2 raisedTo: e negated)) asFloatD ln + (e * 2.0d0 ln)
+    ]
+
+    isOutOfFloatDRange: aFloat [
+	"Private - Answer whether aFloat, the receiver converted to a FloatD,
+	 is infinite or zero although the receiver is positive and finite."
+
+	<category: 'private'>
+	^self > 0 and: [aFloat isFinite not or: [aFloat = 0]]
+    ]
+
+    binaryExponent [
+	"Private - Answer the Integer e such that the receiver, which must be
+	 positive, is between 2 raised to e (included) and 2 raised to e + 1."
+
+	<category: 'private'>
+	^self isInteger 
+	    ifTrue: [self highBit - 1]
+	    ifFalse: [self floorLog: 2]
     ]
 
     estimatedLog [
@@ -885,14 +916,14 @@ implicit type coercing code for binary operations.'>
 	"Answer log base 10 of the receiver"
 
 	<category: 'misc math'>
-	^self asFloatD ln / FloatD ln10
+	^self ln / FloatD ln10
     ]
 
     log: aNumber [
 	"Answer log base aNumber of the receiver"
 
 	<category: 'misc math'>
-	^self asFloatD ln / aNumber asFloatD ln
+	^self ln / (aNumber isFloat ifTrue: [aNumber asFloatD] ifFalse: [aNumber]) ln
     ]
 
     floorLog: radix [
