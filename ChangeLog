@@ -1,5 +1,12 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/Delay.st (Delay class>>untilMilliseconds:): Call
+	untilNanoseconds:, not itself.
+	(delayDuration, initForNanoseconds:, initUntilNanoseconds:): Fix
+	the units in the comments.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/SortCollect.st (at:put:): Remove the second definition,
 	which overrode the one that refuses to store.
 

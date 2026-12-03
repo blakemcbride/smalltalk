@@ -81,7 +81,7 @@ created.'>
         "Answer a Delay waiting until millisecondCount milliseconds after startup"
 
         <category: 'instance creation'>
-        ^self untilMilliseconds: millisecondCount * 1000000
+        ^self untilNanoseconds: millisecondCount * 1000000
     ]
 
     Delay class >> activeDelay [
@@ -370,7 +370,7 @@ created.'>
     ]
 
     delayDuration [
-	"Answer the time I have left to wait, in milliseconds."
+	"Answer the time I have left to wait, in nanoseconds."
 	<category: 'accessing'>
 	^resumptionTime isNil
 	    ifTrue: [ delayDuration ]
@@ -383,14 +383,14 @@ created.'>
     ]
 
     initForNanoseconds: value [
-        "Initialize a Delay waiting for millisecondCount milliseconds"
+        "Initialize a Delay waiting for value nanoseconds"
 
         <category: 'initialization'>
         delayDuration := value
     ]
 
     initUntilNanoseconds: value [
-        "Initialize a Delay waiting for millisecondCount milliseconds after startup"
+        "Initialize a Delay waiting until value nanoseconds after startup"
 
         <category: 'instance creation'>
         resumptionTime := value.
