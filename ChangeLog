@@ -1,5 +1,11 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/String.st (String class>>fromCData:,
+	String class>>fromCData:size:): Report which argument is wrong.
+	* kernel/ByteArray.st (ByteArray class>>fromCData:size:): Likewise.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/Collection.st (removeAll:, removeAll:ifAbsent:): Remove the
 	elements of a copy when the argument is the receiver.
 

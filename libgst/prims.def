@@ -5154,7 +5154,9 @@ primitive VMpr_ByteArray_fromCData_size [succeed,fail]
 
   oop3 = POP_OOP ();
   oop2 = POP_OOP ();
-  if (IS_INT (oop3))
+  if (IS_INT (oop3) && TO_INT (oop3) >= 0
+      && IS_OOP (oop2) && is_a_kind_of (OOP_CLASS (oop2), _gst_c_object_class)
+      && (TO_INT (oop3) == 0 || cobject_value (oop2)))
     {
       intptr_t arg3 = TO_INT (oop3);
       OOP byteArrayOOP =
@@ -5175,7 +5177,9 @@ primitive VMpr_String_fromCData_size [succeed,fail]
 
   oop3 = POP_OOP ();
   oop2 = POP_OOP ();
-  if (IS_INT (oop3))
+  if (IS_INT (oop3) && TO_INT (oop3) >= 0
+      && IS_OOP (oop2) && is_a_kind_of (OOP_CLASS (oop2), _gst_c_object_class)
+      && (TO_INT (oop3) == 0 || cobject_value (oop2)))
     {
       intptr_t arg3 = TO_INT (oop3);
       OOP stringOOP =
@@ -5188,16 +5192,22 @@ primitive VMpr_String_fromCData_size [succeed,fail]
 }
 
 /* String class fromCdata: aCObject */
-primitive VMpr_String_fromCData [succeed]
+primitive VMpr_String_fromCData [succeed,fail]
 {
   OOP oop2;
   OOP stringOOP;
   _gst_primitives_executed++;
 
   oop2 = POP_OOP ();
-  stringOOP = _gst_string_new (cobject_value (oop2));
-  SET_STACKTOP (stringOOP);
-  PRIM_SUCCEEDED;
+  if (IS_OOP (oop2) && is_a_kind_of (OOP_CLASS (oop2), _gst_c_object_class))
+    {
+      /* A NULL pointer gives an empty String.  */
+      stringOOP = _gst_string_new (cobject_value (oop2));
+      SET_STACKTOP (stringOOP);
+      PRIM_SUCCEEDED;
+    }
+  UNPOP (1);
+  PRIM_FAILED;
 }
 
 /* String asCdata: aCType

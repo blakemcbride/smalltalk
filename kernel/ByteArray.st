@@ -47,7 +47,13 @@ a String''s elements are characters.'>
 
 	<category: 'instance creation'>
 	<primitive: VMpr_ByteArray_fromCData_size>
-	^SystemExceptions.WrongClass signalOn: anInteger mustBe: SmallInteger
+	(aCObject isKindOf: CObject) 
+	    ifFalse: [^SystemExceptions.WrongClass signalOn: aCObject mustBe: CObject].
+	anInteger isSmallInteger 
+	    ifFalse: [^SystemExceptions.WrongClass signalOn: anInteger mustBe: SmallInteger].
+	anInteger < 0 
+	    ifTrue: [^SystemExceptions.ArgumentOutOfRange signalOn: anInteger mustBeBetween: 0 and: SmallInteger largest].
+	^SystemExceptions.InvalidArgument signalOn: aCObject reason: 'NULL pointer'
     ]
 
     asString [

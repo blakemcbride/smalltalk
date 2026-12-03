@@ -1,5 +1,12 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* prims.def (VMpr_String_fromCData, VMpr_String_fromCData_size,
+	VMpr_ByteArray_fromCData_size): Fail unless the argument is a
+	CObject, the size is not negative, and the pointer is not NULL when
+	bytes are to be read.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* save.c (load_snapshot): Refuse files too short for a header, and
 	call check_image_size.
 	(check_image_size): New.
