@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* oop.c (_gst_alloc_obj): Convert the size to words after a
+	scavenge too.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* events.c (poll_timer_thread, poll_events): Wait until the next
 	poll instead of computing MIN (0, ...), and keep the time in 64 bits.
 
