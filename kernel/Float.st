@@ -243,7 +243,7 @@ if the hardware supports it.'>
 
 	<category: 'coercing'>
 	| exponent bytes positive float |
-	self isFinite ifFalse: [^self].
+	self checkCoercion.
 	(positive := self > 0) 
 	    ifTrue: [float := self]
 	    ifFalse: [float := self negated].

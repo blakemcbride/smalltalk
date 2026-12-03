@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* kernel/Float.st (truncated): Signal an ArithmeticError for
+	infinities and NaNs instead of answering the receiver.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* kernel/FileStream.st (upTo:, nextLine): Answer an empty String at
 	the end of the file instead of nil.
 
