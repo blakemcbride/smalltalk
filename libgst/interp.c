@@ -1583,13 +1583,24 @@ _gst_do_async_signal_and_unregister (OOP semaphoreOOP)
 void
 _gst_async_call_internal (async_queue_entry *e)
 {
+  async_queue_entry *head = queued_async_signals_sig;
+
   /* For async-signal safety, we need to check that the entry is not
      already in the list.  Checking that atomically with CAS is the
-     simplest way.  */
-  do
-    if (__sync_val_compare_and_swap(&e->next, NULL, queued_async_signals_sig))
-      return;
-  while (!__sync_bool_compare_and_swap (&queued_async_signals_sig, e->next, e));
+     simplest way: the entry is in the list, or being added to it,
+     when its NEXT field is not NULL.  */
+  if (__sync_val_compare_and_swap (&e->next, NULL, head))
+    return;
+
+  /* The entry is ours now.  If another one was pushed meanwhile, link
+     it to the new head and retry; checking NEXT again would find it
+     not NULL and leave the entry out of the list for good.  */
+  while (!__sync_bool_compare_and_swap (&queued_async_signals_sig, head, e))
+    {
+      head = queued_async_signals_sig;
+      e->next = head;
+    }
+
   SET_EXCEPT_FLAG (true);
 }
 

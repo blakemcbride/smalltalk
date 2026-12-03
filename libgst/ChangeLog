@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* interp.c (_gst_async_call_internal): Claim the entry once, then
+	retry only the push.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (reset_incremental_gc): When few OOPs are free past the last
 	allocated one, count the unused OOPs below it too, and grow the
 	table regardless of the growth threshold before giving up.
