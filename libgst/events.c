@@ -211,10 +211,10 @@ poll_timer_thread (void *unused)
 	 polls.  */
       if (cur_state == STATE_RUNNING)
         {
-	  unsigned cur_time;
+	  int64_t cur_time;
           cur_time = _gst_get_milli_time ();
           if (cur_time < next_poll_ms)
-            ms = MIN(0, next_poll_ms - cur_time);
+            ms = next_poll_ms - cur_time;
           else
             {
               ms = EVENT_LOOP_POLL_INTERVAL;
@@ -254,7 +254,11 @@ poll_events (OOP blockingOOP)
   else if (blockingOOP == _gst_true_oop)
     ms = -1;
   else
-    ms = MIN(0, next_poll_ms - _gst_get_milli_time ());
+    {
+      /* Wait until the next periodic poll, if it is not overdue.  */
+      int64_t cur_time = _gst_get_milli_time ();
+      ms = cur_time < next_poll_ms ? next_poll_ms - cur_time : 0;
+    }
 
   if (event_poll && event_poll (ms))
     {
