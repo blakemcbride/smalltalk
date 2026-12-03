@@ -1,5 +1,9 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* save.c (load_snapshot): Count the OOPs past the saved ones as free.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* heap.c (_gst_heap_create): Reserve room for the heap descriptor
 	on top of the requested size.
 	* oop.c (_gst_init_oop_table): Reserve room for the characters and

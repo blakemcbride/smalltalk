@@ -500,7 +500,11 @@ load_snapshot (int imageFd)
 
   ot_delta = (intptr_t) (_gst_mem.ot_base) - header.ot_base;
   num_used_oops = header.oopTableSize;
-  _gst_mem.num_free_oops = header.num_free_oops;
+
+  /* The header counts the free OOPs among the saved ones; the rest of
+     the table, which is larger than in the image, is free too.  */
+  _gst_mem.num_free_oops = header.num_free_oops
+    + _gst_mem.ot_size - num_used_oops;
 
   load_oop_table (imageFd);
 
