@@ -80,6 +80,10 @@ typedef struct unix_file_stream
   char *buf;
   const char *ptr;
   const char *end;
+
+  /* True if the source code of methods must be taken from BUF,
+     because the file cannot be read again later (a pipe, or stdin).  */
+  mst_Boolean keepSource;
 }
 unix_file_stream;
 
@@ -254,11 +258,20 @@ _gst_push_unix_file (int fd,
 
   newStream = push_new_stream (STREAM_FILE);
   newStream->st_file.fd = fd;
-  newStream->st_file.buf = xmalloc (1024);
+  newStream->st_file.buf = xmalloc (1);
+  newStream->st_file.buf[0] = '\0';
   newStream->st_file.ptr = newStream->st_file.buf;
   newStream->st_file.end = newStream->st_file.buf;
   newStream->fileName = fileName;
   newStream->fileOffset = lseek (fd, 0, SEEK_CUR);
+
+  /* A pipe cannot be read again, so keep the source code in memory
+     and count positions from where we start reading.  Likewise for
+     stdin, which cannot be opened again by name.  */
+  newStream->st_file.keepSource =
+    newStream->fileOffset == -1 || strcmp (fileName, "stdin") == 0;
+  if (newStream->fileOffset == -1)
+    newStream->fileOffset = 0;
 }
 
 void
@@ -431,16 +444,22 @@ my_getc (input_stream stream)
 	  fflush(stdout);
 	}
 
-      /* Refill the buffer...  */
+      /* Refill the buffer.  Append to it: the text read since the last
+	 method or doit was compiled is needed for its source code, and
+	 _gst_get_source_string discards it afterwards.  Keep the buffer
+	 null-terminated.  */
       if (stream->st_file.ptr == stream->st_file.end)
 	{
-	  int n = poll_and_read (stream->st_file.fd, stream->st_file.buf, 1024);
+	  size_t used = stream->st_file.end - stream->st_file.buf;
+	  char *buf = xrealloc (stream->st_file.buf, used + 1024 + 1);
+	  int n = poll_and_read (stream->st_file.fd, buf + used, 1024);
 	  if (n < 0)
 	    n = 0;
 
-	  stream->fileOffset += stream->st_file.ptr - stream->st_file.buf;
-	  stream->st_file.end = stream->st_file.buf + n;
-	  stream->st_file.ptr = stream->st_file.buf;
+	  buf[used + n] = '\0';
+	  stream->st_file.buf = buf;
+	  stream->st_file.ptr = buf + used;
+	  stream->st_file.end = buf + used + n;
 	}
 
       return (stream->st_file.ptr == stream->st_file.end)
@@ -498,8 +517,8 @@ _gst_get_source_string (off_t startPos, off_t endPos)
   if (!in_stream)
     return (_gst_nil_oop);
 
-  /* FIXME: check isPipe too? */
-  if (startPos != -1 && !_gst_get_cur_stream_prompt ())
+  if (startPos != -1 && !_gst_get_cur_stream_prompt ()
+      && !(in_stream->type == STREAM_FILE && in_stream->st_file.keepSource))
     {
       OOP fileOOP;
       gst_file_segment fileSegment;
@@ -520,7 +539,7 @@ _gst_get_source_string (off_t startPos, off_t endPos)
 
           assert (to_c_int_64 (fileSegment->length) >= 0);
           INC_RESTORE_POINTER (incPtr);
-          return (result);
+          goto discard;
 	}
 
       INC_RESTORE_POINTER (incPtr);
@@ -536,8 +555,11 @@ _gst_get_source_string (off_t startPos, off_t endPos)
     case STREAM_READLINE:
 #endif /* HAVE_READLINE */
     case STREAM_OOP:
-    case STREAM_FILE:
       p = in_stream->st_oop.buf;
+      break;
+
+    case STREAM_FILE:
+      p = in_stream->st_file.buf;
       break;
 
     default:
@@ -566,6 +588,7 @@ _gst_get_source_string (off_t startPos, off_t endPos)
       result = _gst_counted_string_new (p + from, to - from);
     }
 
+ discard:
   if (in_stream->type != STREAM_STRING)
     {
       /* Copy back to the beginning of the buffer to save memory.  The

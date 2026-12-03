@@ -1,5 +1,15 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* input.c (unix_file_stream): Add keepSource.
+	(_gst_push_unix_file): Set it for pipes and stdin, and count the
+	positions of a pipe from 0.
+	(my_getc): Append to the buffer of a file stream instead of
+	overwriting it, and keep it null-terminated.
+	(_gst_get_source_string): Take the source of a pipe or of stdin
+	from the buffer, and discard compiled text from file streams too.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* input.c (_gst_get_location): Check IN_STREAM before using it.
 
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
