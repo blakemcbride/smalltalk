@@ -370,9 +370,14 @@ _gst_init_mem (size_t eden, size_t survivor, size_t old,
       _gst_inc_init_registry ();
     }
 
-  _gst_mem.markQueue = (struct mark_queue *)
-    xcalloc (8 * K, sizeof (struct mark_queue));
-  _gst_mem.lastMarkQueue = &_gst_mem.markQueue[8 * K];
+  /* The primitives that change the memory parameters call this
+     function again: allocate the mark queue only once.  */
+  if (!_gst_mem.markQueue)
+    {
+      _gst_mem.markQueue = (struct mark_queue *)
+        xcalloc (8 * K, sizeof (struct mark_queue));
+      _gst_mem.lastMarkQueue = &_gst_mem.markQueue[8 * K];
+    }
 }
 
 void _gst_update_object_memory_oop (OOP oop)
