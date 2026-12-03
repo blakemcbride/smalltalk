@@ -1,5 +1,12 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* gstpriv.h (FROM_INT, INT_OVERFLOW): Shift unsigned values.
+	* prims.def (SmallInteger bitShift:): Likewise.
+	* oop.c (_gst_make_oop_weak, check_weak_refs): Convert the tree
+	pointers instead of taking the address of a member of NULL.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* oop.c (_gst_grey_oop_range): Touch the first byte of the range
 	rather than the start of its first page.
 

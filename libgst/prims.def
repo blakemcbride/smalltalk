@@ -338,7 +338,7 @@ primitive VMpr_SmallInteger_bitShift [succeed,fail]
 	}
       if COMMON (iarg2 < ST_INT_SIZE)
 	{
-	  intptr_t result = iarg1 << iarg2;
+	  intptr_t result = (intptr_t) ((uintptr_t) iarg1 << iarg2);
 	  if ((result >> iarg2) == iarg1 && !INT_OVERFLOW(result))
 	    {
 	      PUSH_INT (result);

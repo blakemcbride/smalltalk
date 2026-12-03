@@ -678,7 +678,8 @@ _gst_make_oop_weak (OOP oop)
 
   entry = (weak_area_tree *) xmalloc (sizeof (weak_area_tree));
   entry->oop = oop;
-  entry->rb.rb_parent = &node->rb;
+  /* rb is the first member, and NODE is NULL for an empty tree.  */
+  entry->rb.rb_parent = (rb_node_t *) node;
   entry->rb.rb_left = entry->rb.rb_right = NULL;
   *p = &(entry->rb);
 
@@ -1763,7 +1764,7 @@ check_weak_refs ()
   rb_node_t *node;
   rb_traverse_t t;
 
-  for (node = rb_first(&(_gst_mem.weak_areas->rb), &t);
+  for (node = rb_first((rb_node_t *) _gst_mem.weak_areas, &t);
        node; node = rb_next (&t))
     {
       weak_area_tree *area = (weak_area_tree *) node;

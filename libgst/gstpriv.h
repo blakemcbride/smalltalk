@@ -496,13 +496,14 @@ extern OOP _gst_nil_oop
 #define TO_INT(oop) \
   ((intptr_t)(oop) >> 1)
 
+/* Shift unsigned values: shifting a negative value left is undefined.  */
 #define FROM_INT(i) \
-  (OOP)( ((intptr_t)(i) << 1) + 1)
+  (OOP)( ((uintptr_t)(intptr_t)(i) << 1) + 1)
 
 #define ST_INT_SIZE        ((sizeof (PTR) * 8) - 2)
 #define MAX_ST_INT         ((1L << ST_INT_SIZE) - 1)
 #define MIN_ST_INT         ( ~MAX_ST_INT)
-#define INT_OVERFLOW(i)    (((i) ^ ((i) << 1)) < 0)
+#define INT_OVERFLOW(i)    (((i) ^ (intptr_t) ((uintptr_t) (i) << 1)) < 0)
 #define OVERFLOWING_INT    (MAX_ST_INT + 1)
 
 #define INCR_INT(i)         ((OOP) (((intptr_t)i) + 2))	/* 1 << 1 */
