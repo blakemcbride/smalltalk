@@ -1,5 +1,10 @@
 2026-12-03  Blake McBride  <blake@mcbridemail.com>
 
+	* prims.def (LargeInteger bitShift:): Round right shifts of negative
+	numbers towards minus infinity.
+
+2026-12-03  Blake McBride  <blake@mcbridemail.com>
+
 	* prims.def (LargeInteger bitShift:): Do not truncate the shift
 	count to an int; fail for left shifts by more than UINT_MAX bits.
 

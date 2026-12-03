@@ -1209,8 +1209,20 @@ primitive VMpr_LargeInteger_bitShift [uses_gmp]
      a shift by UINT_MAX, which is more than the size of any number.  */
   if (n > 0)
     _gst_mpz_mul_2exp (&c, &a, n);
-  else
+  else if (a.size >= 0)
     _gst_mpz_div_2exp (&c, &a, -n > (intptr_t) UINT_MAX ? UINT_MAX : -n);
+  else
+    {
+      /* _gst_mpz_div_2exp truncates towards zero, but a right shift
+	 rounds towards minus infinity: shift the one's complement,
+	 which is not negative, and complement the result.  */
+      gst_mpz b = { 0, 0, NULL };
+      _gst_mpz_com (&b, &a);
+      _gst_mpz_div_2exp (&c, &b, -n > (intptr_t) UINT_MAX ? UINT_MAX : -n);
+      _gst_mpz_com (&b, &c);
+      _gst_mpz_set (&c, &b);
+      _gst_mpz_clear (&b);
+    }
 
   oop3 = _gst_oop_from_mpz (&c);
   _gst_mpz_clear (&a);
